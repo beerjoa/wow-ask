@@ -20,7 +20,7 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import build_addon_zip as bz  # noqa: E402
+import build_addon_zip as bz
 
 API = "https://wow.curseforge.com/api/projects/{pid}/upload-file"
 TAG_RE = re.compile(r"^v(\d+\.\d+\.\d+)(?:-(alpha|beta)(?:\.\d+)?)?$")

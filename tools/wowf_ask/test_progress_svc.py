@@ -7,9 +7,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.service as sv  # noqa: E402
-import wask.slots as sl  # noqa: E402
-from test_service import BASE_Q, SID, QC, Env, LuaRuntime, lua_load, read_slot  # noqa: E402
+import wask.service as sv
+import wask.slots as sl
+from test_service import BASE_Q, QC, Env, LuaRuntime, lua_load, read_slot
 
 ASK = {**BASE_Q, "intent": "ask"}
 FACT = {"text": "아우버다인: 어둠의 해안의 얼라이언스 마을 (자료: 로컬 DB)", "kind": "place", "src": "local",

@@ -74,7 +74,7 @@ def open_window(url: str, *, title: str, state_file: Path, storage_path: Path, i
         wv.start(**kw)
     except Unavailable:
         raise
-    except Exception as ex:   # noqa: BLE001  (pythonnet 불러오기 실패, WebViewException 등)
+    except Exception as ex:  # (pythonnet 불러오기 실패, WebViewException 등)
         if shown:                                     # 창이 이미 떴으면 폴백은 같은 대시보드 창을 하나 더 연다
             raise ShownError(f"창을 연 뒤 pywebview 가 오류로 끝났습니다({type(ex).__name__}: {ex})") from ex
         raise Unavailable(f"pywebview 창을 열지 못했습니다({type(ex).__name__}: {ex})") from ex

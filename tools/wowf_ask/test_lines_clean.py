@@ -5,8 +5,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.claude_runner as cr  # noqa: E402
-from wask.lines_clean import dedupe_refs, normalize_indent  # noqa: E402
+import wask.claude_runner as cr
+from wask.lines_clean import dedupe_refs, normalize_indent
 
 
 class DedupeTest(unittest.TestCase):

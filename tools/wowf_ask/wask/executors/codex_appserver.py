@@ -53,8 +53,8 @@ from wask.executors.base import (CANCEL_STALL_REASONS, ERR_DETAIL, WEB_FETCH, WE
 from wask.executors.claude_cli import kill_tree
 from wask.executors.codex_cli import (E_ADAPTER_SCHEMA, E_AUTH_REQUIRED, E_CLI_MISSING, E_ISOLATION_VIOLATION, E_RATE_LIMITED, E_SCHEMA_UNSUPPORTED,
                                       E_TRANSIENT_NETWORK, E_UNSUPPORTED, MCP_APPROVAL, MCP_STARTUP_S, QUIET_KEYS, SPAWN_REFUSALS, TOOL_TIMEOUT_S,
-                                      SchemaUnsupported, _NAME_OK, _web_body, allowed_tools_by_server, classify_message, conforms, shape_note,
-                                      strip_nulls, to_strict, web_fetch_server, web_note)
+                                      SchemaUnsupported, _NAME_OK, _web_body, allowed_tools_by_server, classify_message, final_event, shape_note,
+                                      to_strict, web_fetch_server, web_note)
 
 DYNAMIC_ENV = "WASK_CODEX_DYNAMIC_TOOLS"     # "1" 이면 동적 도구(실험). 기본은 MCP 주입
 IDLE_S = 300.0                      # 진행 중인 질의 없이 이만큼 지나면 프로세스를 끝낸다
@@ -714,23 +714,6 @@ def _mcp_body(it: dict) -> str:
             except (TypeError, ValueError):
                 return ""
     return ""
-
-
-def final_event(parser: EventParser, schema, ms: int) -> dict:
-    base = {"type": "final", "cost_usd": None, "ms": ms, "turns": parser.batches + 1}
-    if parser.failed is not None:
-        return {**base, "is_error": True, "subtype": parser.failed, "data": None, "text": None}
-    text = parser.last_message
-    if schema is not None:
-        try:
-            data = json.loads(text) if isinstance(text, str) else None
-        except ValueError:
-            data = None
-        data = strip_nulls(data, schema)
-        if not isinstance(data, dict) or not conforms(data, schema):
-            return {**base, "is_error": True, "subtype": "bad_output", "data": None, "text": None}
-        return {**base, "is_error": False, "subtype": "success", "data": data, "text": None}
-    return {**base, "is_error": False, "subtype": "success", "data": None, "text": text or ""}
 
 
 class _QueryHandle:

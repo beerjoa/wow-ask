@@ -13,12 +13,12 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import wask.categories as cat  # noqa: E402
-import wask.claude_runner as cr  # noqa: E402
-import wask.game_mcp as game_mcp  # noqa: E402
-import wask.local_mcp as local_mcp  # noqa: E402
-import wask.state_mcp as state_mcp  # noqa: E402
-import wask.wiki_mcp as wiki_mcp  # noqa: E402
+import wask.categories as cat
+import wask.claude_runner as cr
+import wask.game_mcp as game_mcp
+import wask.local_mcp as local_mcp
+import wask.state_mcp as state_mcp
+import wask.wiki_mcp as wiki_mcp
 
 HERE = Path(__file__).resolve().parent
 

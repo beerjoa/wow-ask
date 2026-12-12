@@ -52,7 +52,7 @@ def stdin_is_empty() -> bool:
     return bool(box) and box[0] == ""
 
 
-def login_flow(spec, record, pidfile, argv):  # noqa: E302
+def login_flow(spec, record, pidfile, argv):
     """`auth login`(웹 OAuth 흉내): 인증 주소를 출력하고 `login_after` 로 끝을 정한다. 브라우저는 열지 않는다.
     login_after: wait_ok(잠시 뒤 성공 종료 0), wait_fail(종료 1), hang(끝나지 않는다), grandchild(손자를 띄우고 멈춘다).
     login_lines 는 주소 앞에, login_lines_after 는 뒤에 낼 줄, login_flood 는 긴 한 줄."""

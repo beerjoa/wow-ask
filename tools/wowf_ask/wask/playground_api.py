@@ -19,7 +19,6 @@
 """
 from __future__ import annotations
 
-import re
 from collections import namedtuple
 from urllib.parse import parse_qs, urlsplit
 

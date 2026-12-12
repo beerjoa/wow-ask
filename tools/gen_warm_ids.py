@@ -21,8 +21,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "wowf_ask"))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "wowf_ask_dev"))
-import gen_name_index as GNI  # noqa: E402
-from wask_dev.warm_names import rank, collect_ids  # noqa: E402,F401  (id 순서의 단일 원천: 서비스 워머와 같은 규칙, docs/11 52.4)
+import gen_name_index as GNI
+from wask_dev.warm_names import rank, collect_ids  # noqa: F401  (id 순서의 단일 원천: 서비스 워머와 같은 규칙, docs/11 52.4)
 
 REPO = GNI.REPO
 OUT = REPO / "dev" / "WowAskDevTools" / "WarmIds.lua"

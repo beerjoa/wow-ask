@@ -1,6 +1,5 @@
 """local_mcp(wowlocal) 테스트. 네트워크 없이 tools/wowf_db 테스트 표본으로 작은 SQLite 를 만들어 서버를 subprocess 로 띄운다."""
 import json
-import os
 import shutil
 import sqlite3
 import subprocess

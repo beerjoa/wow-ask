@@ -12,11 +12,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.qhistory as qhistory  # noqa: E402
-import wask.report as report  # noqa: E402
-import wask.service as sv  # noqa: E402
-from test_dashboard import Env, Q  # noqa: E402
-from test_service import read_slot  # noqa: E402
+import wask.qhistory as qhistory
+import wask.report as report
+import wask.service as sv
+from test_dashboard import Env, Q
+from test_service import read_slot
 
 HERE = Path(__file__).resolve().parent
 SID = "AbCd1234"

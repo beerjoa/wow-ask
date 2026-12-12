@@ -4,7 +4,6 @@
   잠금이 풀린 뒤에도 실행하지 않는다. 기다림은 시험이 쥔 Event 로 정한다(시간에 기대지 않는다).
 - 실제 쓰기 도구(wowfstate remember)와 게임 도구(wowgame wow_call)로도 같은 성질을 고정한다.
 """
-import json
 import os
 import subprocess
 import sys

@@ -26,7 +26,7 @@ ENC = [{"id": 1, "name_ko": "보스 갑", "name_en": "Boss A", "order": 0},
 
 
 def _schema() -> str:
-    return f"""
+    return """
 CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT); INSERT INTO meta VALUES('source_sha','abcdef0');
 CREATE TABLE dungeons(id INTEGER PRIMARY KEY, name_ko TEXT, name_en TEXT, faction TEXT, instance_kind TEXT, max_players INTEGER,
   level_min INTEGER, level_max INTEGER, encounters TEXT, map_id INTEGER, map_area_id INTEGER);

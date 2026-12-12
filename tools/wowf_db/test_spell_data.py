@@ -12,9 +12,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import spell_data as SPD  # noqa: E402
-import test_wago as TW  # noqa: E402
-import wago as W  # noqa: E402
+import spell_data as SPD
+import test_wago as TW
+import wago as W
 
 
 class TestSpellData(unittest.TestCase):

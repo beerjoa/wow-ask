@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import wask.service as sv  # noqa: E402
-from wask.connect import codex_auth, cli_locate, errors, model_directory, model_tiers as mt, models, notices, routes, selection  # noqa: E402
+from wask.connect import codex_auth, errors, model_directory, model_tiers as mt, models, notices, routes, selection  # noqa: E402
 from wask.connect.errors import ConnectError  # noqa: E402
 from wask.connect.model_directory import ModelDirectory  # noqa: E402
 from wask.connect.runtime import ConnectRuntime, RunDefaults  # noqa: E402

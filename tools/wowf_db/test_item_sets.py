@@ -8,8 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wago as W  # noqa: E402
-import wago_transform as WT  # noqa: E402
+import wago as W
+import wago_transform as WT
 
 
 class FakeL:

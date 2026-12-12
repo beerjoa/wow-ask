@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import test_dashboard as td  # noqa: E402
+import test_dashboard as td
 
 DASH = Path(__file__).resolve().parent / "dashboard"
 

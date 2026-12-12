@@ -79,6 +79,7 @@ wask/leveling_route.py
 wask/lines_clean.py
 wask/local_mcp.py
 wask/localdb.py
+wask/mcp_stdio.py
 wask/memory.py
 wask/persona.py
 wask/playground.py

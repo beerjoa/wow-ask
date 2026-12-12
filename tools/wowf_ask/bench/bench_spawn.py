@@ -20,8 +20,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _common as C  # noqa: E402
-import wask.wask_paths as wask_paths  # noqa: E402
+import _common as C
+import wask.wask_paths as wask_paths
 
 PY = sys.executable
 ENV = {**os.environ, **wask_paths.mcp_env()}      # 자식이 `python -m wask.<모듈>` 로 뜨려면 코드 폴더가 모듈 경로에 있어야 한다

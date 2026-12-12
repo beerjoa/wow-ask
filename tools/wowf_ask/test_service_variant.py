@@ -627,7 +627,7 @@ class SingleInstanceServiceTest(unittest.TestCase):
             self.assertNotIn("Traceback", b.text())
         finally:
             busy.close()
-        n = self.start("nodash", ["--no-dashboard"])
+        self.start("nodash", ["--no-dashboard"])
         paths = wp.Paths.dev(self.td / "nodash" / "repo", variant="dev")
         end = time.time() + 30
         while service_info.read(paths) is None and time.time() < end:

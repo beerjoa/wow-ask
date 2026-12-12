@@ -2,16 +2,15 @@
 import io
 import json
 import sys
-import time
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.circuit as circuit  # noqa: E402
-import wask.claude_runner as cr  # noqa: E402
-import wask.service as sv  # noqa: E402
-from test_service import BASE_Q, SID, QC, Env  # noqa: E402
+import wask.circuit as circuit
+import wask.claude_runner as cr
+import wask.service as sv
+from test_service import BASE_Q, QC, Env
 
 FAIL = {"ok": False, "ms": 20000}
 SLOW = {"ok": True, "ms": 16000}

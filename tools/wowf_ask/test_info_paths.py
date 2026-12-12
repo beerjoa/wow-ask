@@ -13,10 +13,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.collect as co  # noqa: E402
-import wask.rpc_bridge as rpc_bridge  # noqa: E402
-import wask.service as sv  # noqa: E402
-import test_service as ts_  # noqa: E402
+import wask.collect as co
+import wask.rpc_bridge as rpc_bridge
+import wask.service as sv
+import test_service as ts_
 
 FAKE_INSTALL = "C:/fake/wask"
 FAKE_DB = "C:/fake/wask/data/db/local.sqlite"

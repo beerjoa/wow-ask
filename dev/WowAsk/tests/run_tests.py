@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 import lupa.lua51 as lua51  # noqa: E402
 
 from fake_backend import Backend, init_slots, parse, slot_name  # noqa: E402
-from mock_wow import TEMPLATES, L, MockWoW, U  # noqa: E402
+from mock_wow import L, MockWoW, U  # noqa: E402
 
 RESULTS = []
 ARGS = None
@@ -445,13 +445,6 @@ def reload_mock(name, left, lang=None):
 def same(m, a, b):
     """같은 Lua 객체인가(파이썬 감싸개는 매번 달라 is/== 로는 못 가른다)."""
     return bool(m.lua.eval("function(a, b) return rawequal(a, b) end")(a, b))
-
-
-def tip_of(m, f):
-    """f 에 마우스를 올렸을 때 GameTooltip 에 쌓인 줄들."""
-    m.lua.execute("MOCK.tt = {}")
-    f._scripts.OnEnter(f)
-    return [U(x) for x in m.mock.tt.values()]
 
 
 REFRESH_TEX = "Interface" + chr(92) + "Buttons" + chr(92) + "UI-RefreshButton"
@@ -1075,7 +1068,6 @@ def sc_pending_cancel_retry():
     m = new_mock("pending", Backend(default={"none": True}))
     boot(m)
     m.slash("")
-    u = A(m).ui
     ask_click(m, "growth")
     pb = last_bubble(m, ("pending",))
     t1 = text(pb.body)
@@ -2009,7 +2001,6 @@ def sc_settings():
         for r in SROWS(u):   # 끈 상태가 가장 길 수 있으므로 한 번 더
             r.check.Click(r.check)
         check("settings 레이아웃(%s): 끈 상태도 폭 안" % tag, all(fw(r.status) <= u.setStatusW for r in SROWS(u)), str([(text(r.status), fw(r.status)) for r in SROWS(u)]))
-        panel_bottom = -u.settings._point[5] + u.setH
         check("settings 레이아웃(%s): 패널이 창 안에 들어감" % tag, u.setH <= u.h - 30, f"{u.setH} {u.h}")
     # 9. ESC 로 닫힘, 창을 닫은 뒤 /wask 설정 은 창과 설정을 함께 연다
     m = npc_mock("set_esc")
@@ -2754,7 +2745,6 @@ def sc_state_budget():
     m.cpu_step = 0.5
     m.advance(8.05)
     m.run_until(lambda mm: len(state_frames(mm)) > 0, 5)
-    f0 = A(m).stateFrames or 0
     m.mock.combat = True
     m.advance(5)
     stalled = len(state_frames(m, "spells")) == 0
@@ -3505,7 +3495,6 @@ def sc_zorder():
         wait_idle(m2)
         A(m2).Ask("hunt")
         wait_idle(m2)
-        u2 = A(m2).ui
         A(m2).ToggleSettings("memory")
         bad2, _ = z_order_errors(m2)
         check(f"{name}: UIParent {w}x{h} 에서도 층 표 일치 + 패널 순서",
@@ -4406,7 +4395,6 @@ def sc_quest_pois():
     check("quest_pois_fb: 바뀌면 비전투에서 재전송(103 x 60)", len(state_frames(m3, "quest_pois")) > n0 and d2 and d2[1][2] == "60", str(d2))
     m3.chat.clear()
     m3.slash("poi")
-    out = [ln for ln in m3.chat if "poi" in ln or "Get" in ln or "로그 퀘스트" in ln or "|" in ln]
     joined = "\n".join(m3.chat)
     check("quest_pois_fb: /wfa poi 진단 출력(지도, 상위, GetQuestsOnMap 건수/첫 항목, 추적 퀘스트, 퀘스트별 wp/wpm/text)",
           "현재 지도 number:1411" in joined and "1411>1414>947" in joined and "GetQuestsOnMap(1411): 2건, 첫 항목 number:103, number:0.6, number:0.66" in joined
@@ -4606,7 +4594,7 @@ def sc_thread_panel():
     t0 = U(A(m).activeTid)
     A(m).Ask("ask", L("첫 대화 질문"))
     wait_idle(m)
-    ids = [t0] + [U(A(m).ThreadCreate(L(f"대화 {i}"), True)) for i in range(1, 10)]
+    _ids = [t0] + [U(A(m).ThreadCreate(L(f"대화 {i}"), True)) for i in range(1, 10)]
     db = db_of(m)
     check("panel: 스레드 10개(상한 15 아래라 삭제 없음)", len(db["threads"]) == 10 and len(db["order"]) == 10 and A(m).THREAD_MAX == 15)
     rows = thr_rows(m)
@@ -5450,7 +5438,7 @@ def sc_poi_scan():
     common("poi_scan", m)
 
     m = new_mock("poi_budget", Backend())
-    zones = list(range(5000, 5080))
+    list(range(5000, 5080))
     m.lua.execute(L(POI_TREE + " for i = 5000, 5079 do MOCK.mapType[i] = 3; MOCK.mapParent[i] = 1414; "
                     "table.insert(MOCK.mapChildren[1414], i) end MOCK.childFilterEmpty = true"))
     boot(m)
@@ -5661,7 +5649,6 @@ def sc_collect():
     check("collect: 백엔드가 QT/QS/CP 를 버퍼 flush 뒤 받음", {"QT", "QS", "CP"} <= {x[1]["kind"] for x in be.seen}
           and any(x[1]["kind"] == "QS" and x[1]["fields"].get("ev") == "done" for x in be.seen))
     check("collect: 슬롯 소비 요청 1건 = 1~2칸 (CP 슬롯만)", S(m).loadedCount <= 2 and S(m).nextSlot <= 3, f"{S(m).loadedCount} {S(m).nextSlot}")
-    fl = {f["kind"] for f in frames(m)}
     check("collect: 보낸 필드는 허용 목록뿐(QT: cid,k,b,t,d / QS 필드 제한)",
           all(set(f["fields"]) <= {"cid", "k", "b", "t", "d"} for f in qt)
           and all(set(f["fields"]) <= {"cid", "ev", "maps", "m", "res", "n", "p", "c", "pi", "why", "chunks", "titles", "pend"} for f in frames(m, "QS")))
@@ -6663,7 +6650,6 @@ def lead_spaces(s):
 
 def sc_indent():
     print("[indent] 하위 항목 들여쓰기: 백엔드 표준형('>' 접두) -> 슬롯 -> 말풍선, 걸이식 줄바꿈, 폭 상한, 토큰 보존")
-    import wask.claude_runner as cr
     import wask.slots as slotmod
     m, lines = indent_mock("indent")
     check("indent: 백엔드 표준형 ('>' 접두, 표지 정규화)", lines[2:7] == [
@@ -7324,7 +7310,7 @@ def sc_persona():
     wait_idle(m)
     check("persona: 거부 알림 한 줄(문구는 서버가 보낸 것, 입력 원문 없음)",
           ui(m, "notice").startswith("페르소나를 저장하지 못했습니다.") and "지시문처럼" in ui(m, "notice"), ui(m, "notice"))
-    n_prev = ui(m, "notice")
+    ui(m, "notice")
     a.Notice(L(""))
     ui_.input.SetText(ui_.input, L("같은 번호 거부는 다시 알리지 않는다"))
     ui_.send.Click(ui_.send)
@@ -7621,7 +7607,7 @@ def sc_settings_tabs():
     check("settings_tabs: 창을 X 로 닫아 둔 채 /wfa 설정 기억 -> 기억 탭으로 열림, 이어서 닫고 다시 열면 기본 탭(탭 지정이 남지 않음)", s_ok and u.setTab == "basic", str((s_ok, u.setTab)))
     u.settings.Hide(u.settings)
     # 슬래시: 탭 지정
-    n0 = len(m.chat)
+    len(m.chat)
     m.slash("설정 연동")
     c1 = u.settings._shown is True and u.setTab == "integrations"
     m.slash("settings memory")
@@ -7887,7 +7873,7 @@ def sc_race_faction():
         check(f"race_faction: 저장값 off 의 설정 화면 - {want} 공통 버튼이 대괄호로 표시, 끄기 버튼 없음",
               text(A(mo).ui.themeBtns[want]).startswith("[") and "off" not in vis_theme(A(mo).ui), str(vis_theme(A(mo).ui)))
         A(mo).ui.themeBtns["auto"].Click(A(mo).ui.themeBtns["auto"])
-        check(f"race_faction: 저장값 off 에서 자동 버튼 -> 저장값 삭제, 종족 색", "raceTheme" not in db_of(mo) and U(A(mo).Theme.Resolve().source) == "race")
+        check("race_faction: 저장값 off 에서 자동 버튼 -> 저장값 삭제, 종족 색", "raceTheme" not in db_of(mo) and U(A(mo).Theme.Resolve().source) == "race")
     mo = theme_mock("race_fac_off_n", "Human", "Alliance", sv='WowAskDB = { raceTheme = "off" }', noFaction=True)
     ro = A(mo).Theme.Resolve()
     check("race_faction: 저장값 off + 진영 모름 -> 이전 동작 그대로(기본 얼라이언스 색, source=off)", U(ro.source) == "off" and U(ro.faction) == "Alliance" and db_of(mo)["raceTheme"] == "off")
@@ -8452,7 +8438,6 @@ def sc_logo():
           and (u.titleBar._alpha or 1) == 1 and u.titleBar._mouse is True)
     u.ghostBtn.Click(u.ghostBtn)
     # 크기 단계: 앵커는 프레임 단위라 그대로, 조각은 창과 같은 유효 스케일
-    pts0 = [tuple(t._points.values()) for t in (ring, field, icon)]
     for sid in ("l", "s", "m"):
         a.SetScaleStep(sid)
         pts = [tuple(t._points.values()) for t in (ring, field, icon)]
@@ -9203,7 +9188,6 @@ def sc_input_link():
     check("input_link: 입력줄이 가득 차면 넣지 않고 알린다", U(a.InputText()) == "가" * 195 and "가득 차서" in U(a.ui.noticeText or ""), str((len(U(a.InputText())), U(a.ui.noticeText))))
     # 본문 링크(HyperlinkClick) 도 같다
     reset("")
-    fr = None
     check("input_link: 오류 없음, 금지 API 없음", not m.errors() if hasattr(m, "errors") else True)
     common("input_link", m)
 
@@ -9262,7 +9246,7 @@ def sc_input_multiline():
     check("input_multiline: Shift+Enter 로 들어온 줄바꿈은 그대로 두고 전송하지 않는다", U(a.InputText()) == "넷째\n" and len(frames(m, "Q")) == n_q, repr(U(a.InputText())))
     # 줄 수 상한
     u.input.SetText(u.input, L("\n" * 7))
-    n = U(a.InputText()).count("\n")
+    U(a.InputText()).count("\n")
     m.mock.shift = True
     u.input.SetText(u.input, L("\n" * 8))
     m.mock.shift = False
@@ -10820,7 +10804,6 @@ def sel_tip(m):
 
 def sc_sel():
     print("[sel] 구독·모델 선택: SEL 프레임·슬롯 읽기, 보내기 전 확인, 팝업 상태, 고르기, 사용량 갱신, ESC·받이, 투명 모드, 영어, 복원, 모듈 없음, 골든")
-    now0 = None
     svc = None
     be = Backend(default={"delay": 0.5})
     m = new_mock("sel", be)
@@ -10953,7 +10936,7 @@ def sc_sel():
     svc.tiers["claude.cli"] = "high"
     a.SelPick("claude.cli")
     m.advance(2.6)
-    cl = [r for r in sel_model(m)["rows"] if r["name"] == "Claude"][0]
+    _cl = [r for r in sel_model(m)["rows"] if r["name"] == "Claude"][0]
     check("sel(lock): 서비스가 단계 변경으로 보고 거부(tier_locked)하면 안내 한 줄 `모델 단계는 대시보드(개발 모드)에서 바꿉니다`, 활성은 그대로(Codex), 단계는 바뀌지 않는다",
           text(u.selFootText) == "모델 단계는 대시보드(개발 모드)에서 바꿉니다" and [r["name"] for r in sel_model(m)["rows"] if r["active"]] == ["Codex"] and svc.tiers["claude.cli"] == "high" and svc.route == "codex.cli", str((text(u.selFootText), svc.route)))
     a.SelPick("claude.cli")
@@ -11026,7 +11009,7 @@ def sc_sel():
     ok3, why3 = tup(a.SelRequest("get2"))
     check("sel(guard): set 에 모르는 경로/단계, 모르는 op 는 보내지 않는다(invalid)", ok is False and why == "invalid" and ok2 is False and ok3 is False and why3 == "invalid")
     # 진행 중 SEL 이 있으면 collect 도 끼어들지 않는다, SEL 도 두 번 안 간다
-    n4 = len(frames(m, "SEL"))
+    len(frames(m, "SEL"))
     n5 = len(frames(m, "SEL"))
     r1 = tup(a.SelRequest("get"))[0]
     r2, w2 = tup(a.SelRequest("get"))
@@ -11268,7 +11251,6 @@ def sc_sel():
     check("sel(golden): 서비스 골든(get 응답)을 애드온이 받아 목록 3개·활성 claude.cli/light·usage 로 줄 갱신", sg is not None and not stg and U(sg.route) == "claude.cli" and U(sg.tier) == "light" and len(lua_list(sg.routes)) == 3 and text(A(mr).ui.usageText).startswith("Claude / Claude Haiku 5.5"), str(sg and sg.route))
     mr.lua.execute(L("WowAsk.state.nextSlot = 9"))
     shutil.copyfile(os.path.join(SEL_GOLD, "sel_set_rejected.slot.txt"), os.path.join(mr.slots_dir, "WowAskSlot009", "Data.lua"))
-    got = []
     ar.SelRequest("set", L("gemini.agy"), L("default"), None)
     mr.advance(2.5)
     check("sel(golden): 서비스 골든(set 거절 응답)도 받아 읽는다(목록 유지, pending 해제)", ar.SelPending() is False)
@@ -11639,7 +11621,7 @@ def sc_popup_size():
     be.default = {"delay": 0.5, "lines": SIZE_MID, "refs": POPUP_REFS}
     ask_wait(m, "중간 질문")
     exp_h, total = popup_expect_h(a, P)
-    short_h = f._h
+    _short_h = f._h
     check("popup_size: 중간 길이 답 -> 높이가 내용에 비례(기대 높이와 같다), 스크롤 없음", abs(f._h - exp_h) < 1e-6 and P.maxScroll == 0 and 110 < f._h < 640, str((f._h, exp_h)))
     be.default = {"delay": 0.5, "lines": SIZE_LONG}
     ask_wait(m, "긴 질문")
@@ -11781,7 +11763,7 @@ def sc_popup_size():
     # (5) 배율 단계와 위치 유지
     be.default = {"delay": 0.5, "lines": SIZE_MID}
     ask_wait(m, "배율 질문")
-    L0, T0, s0 = f.GetLeft(f), f.GetTop(f), f._scale
+    L0, T0, _s0 = f.GetLeft(f), f.GetTop(f), f._scale
     steps = []
     for _ in range(6):
         P.scaleBtn.Click(P.scaleBtn)
@@ -11834,7 +11816,7 @@ def sc_popup_size():
     m.lua.execute("WowAskDB.popupPos = { x = 2400, top = 1400, s = 1 }")
     P.closeX.Click(P.closeX)
     ask_wait(m, "오른쪽 경계")
-    left_r = f.GetLeft(f)
+    f.GetLeft(f)
     popup_grip_drag(m, P, 600, 2)
     check("popup_size: 오른쪽 끝에 붙은 팝업은 끌어도 화면 밖(오른쪽)으로 커지지 않는다", f.GetLeft(f) + f._w <= 2743 + 1e-6, str((f.GetLeft(f), f._w)))
     a.PopupResetSize()
@@ -11991,7 +11973,6 @@ def sc_notify_settings():
     boot(me)
     me.slash("settings alerts")
     ue = A(me).ui
-    ts = [text(x) for x in lua_list(me.mock.fstrings)]
     req = me.lua.eval("function(a, b) return rawequal(a, b) end")
     nb = lua_list(ue.setTabs)[3].body
 
@@ -12320,7 +12301,7 @@ def sc_onboard():
     n_hello = len(frames(m, "HELLO"))
     m.advance(6)
     check("connect_check: 응답이 없으면 안내 전에 HELLO 를 한 번 다시 보낸다", len(frames(m, "HELLO")) == n_hello + 1 and not onb_open(m) and text(u.svcStatus) == "연결을 확인하는 중입니다…", text(u.svcStatus))
-    r = u.svcCheck.Click(u.svcCheck)
+    u.svcCheck.Click(u.svcCheck)
     check("connect_check: 확인이 도는 중에 다시 눌러도 새 확인을 시작하지 않는다", len(frames(m, "SEL")) == 1, str(len(frames(m, "SEL"))))
     m.advance(20)
     D = onb_dialog(m)

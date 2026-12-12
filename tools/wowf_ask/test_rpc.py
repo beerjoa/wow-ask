@@ -1,16 +1,15 @@
 """계약 18(게임 API 프록시) 서비스 브리지 테스트. 가짜 wowgame(요청 파일)과 가짜 애드온(RPC 프레임)만 쓴다."""
 import json
 import sys
-import threading
 import time
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.rpc_bridge as rb  # noqa: E402
-import wask.service as sv  # noqa: E402
-from test_service import BASE_Q, SID, QC, Env, LuaRuntime, lua_load  # noqa: E402
+import wask.rpc_bridge as rb
+import wask.service as sv
+from test_service import BASE_Q, QC, Env, LuaRuntime, lua_load
 
 PID = "1a2b3c4d"
 

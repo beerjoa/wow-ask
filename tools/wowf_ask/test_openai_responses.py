@@ -4,7 +4,6 @@
 네트워크 가드(testdata/net_guard.py)가 루프백 밖 이름 해석·접속을 막는다(실제 OpenAI 호출 0회의 근거).
 """
 import json
-import os
 import sys
 import threading
 import time

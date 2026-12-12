@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import spell_desc as SD  # noqa: E402
+import spell_desc as SD
 
 E, F = SD.Effect, SD.SpellFacts
 FACTS = {

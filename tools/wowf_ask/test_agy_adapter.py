@@ -33,7 +33,6 @@ from wask.connect import acp_login, agy_auth, auth_url, cli_locate, errors, jobo
 from wask.connect.agy_auth import AGY, AgyAuth, AgyLocator  # noqa: E402
 from wask.connect.errors import ConnectError  # noqa: E402
 from wask.connect.runtime import ConnectRuntime  # noqa: E402
-from wask.connect.selection import GateRejected  # noqa: E402
 from wask.connect.status import AuthContext, RouteStatus, StatusCache  # noqa: E402
 from wask.executors import agy_cli  # noqa: E402
 from wask.executors.agy_cli import AgyCliExecutor  # noqa: E402

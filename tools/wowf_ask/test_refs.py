@@ -9,9 +9,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.dashboard_server as ds  # noqa: E402
-import wask.service as sv  # noqa: E402
-from test_service import BASE_Q, SID, QC, Env, LuaRuntime, lua_load, read_slot  # noqa: E402
+import wask.dashboard_server as ds
+import wask.service as sv
+from test_service import BASE_Q, QC, Env, LuaRuntime, lua_load, read_slot
 
 WEBP = b"RIFF\x10\x00\x00\x00WEBPVP8 " + b"\x00" * 20
 ICON = "/assets/forever/icons/135846-1a2b3c4d5e6f.webp"
@@ -236,7 +236,7 @@ class EntitiesShapeTest(unittest.TestCase):
         self.e.svc.poll_once()
         self.assertEqual(self.e.svc.state()["game"]["caps"], {"wp": 1, "owm": 1, "sq": 0, "un": 1})
         with open(self.e.log_path, "ab") as f:                  # 이스케이프 안 된 형태도 수용
-            f.write(f"x [N][Lua] WFA|1|Other123|1|HELLO|build=1;caps=wp0;owm1;sq1;un0\n".encode())
+            f.write("x [N][Lua] WFA|1|Other123|1|HELLO|build=1;caps=wp0;owm1;sq1;un0\n".encode())
         self.e.svc.poll_once()
         self.assertEqual(self.e.svc.state()["game"]["caps"], {"wp": 0, "owm": 1, "sq": 1, "un": 0})
         self.assertTrue(any("caps wp0 owm1 sq1 un0" in x for x in self.e.out))

@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wago_transform as WT  # noqa: E402
+import wago_transform as WT
 
 EN = {
     64053: {"Title_lang": "Hidden: Rank 1", "Description_lang": "Reach the rank of Private or Scout in the Player vs. Player Honor System."},

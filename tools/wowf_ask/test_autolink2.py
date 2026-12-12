@@ -1,5 +1,4 @@
 """autolink 후속: 중복 정보 정리, 지도 지점 토큰 {m:이름@x,y}, 장비·가방 아이템 후보, 로컬 기술 해석."""
-import json
 import shutil
 import sqlite3
 import sys
@@ -9,14 +8,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.autolink as al  # noqa: E402
-import wask.claude_runner as cr  # noqa: E402
-import wask.localdb as localdb  # noqa: E402
-import wask.service as sv  # noqa: E402
-import wask.slots as sl  # noqa: E402
-import wask.wowdb as wd  # noqa: E402
-from test_service import BASE_Q, Env, LuaRuntime, lua_load  # noqa: E402
-from test_wowdb import FakeClient  # noqa: E402
+import wask.autolink as al
+import wask.claude_runner as cr
+import wask.localdb as localdb
+import wask.service as sv
+import wask.slots as sl
+import wask.wowdb as wd
+from test_service import BASE_Q, Env, LuaRuntime, lua_load
+from test_wowdb import FakeClient
 
 REAL_DB = Path(__file__).resolve().parent.parent.parent / "data" / "db" / "local.sqlite"
 E = {"q:5": {"k": "q", "id": 5, "ko": "수사 팩스턴", "lv": 24},

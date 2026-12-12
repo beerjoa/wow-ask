@@ -5,7 +5,6 @@
 `%LOCALAPPDATA%\\wask` 는 쓰지 않는다. 임시 폴더는 WASK_TEST_TMP 가 있으면 그 아래다.
 """
 import ast
-import dataclasses
 import json
 import os
 import subprocess

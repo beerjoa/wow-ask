@@ -15,7 +15,7 @@ import urllib.request
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
-import wask.claude_runner as claude_runner  # noqa: E402  (harvest_entities, pick_rank 사용)
+import wask.claude_runner as claude_runner  # (harvest_entities, pick_rank 사용)
 
 MCP_URL = os.environ.get("WOWF_WOWDB_MCP_DIRECT", "https://azeroth.wiki/api/mcp")
 # 기본 python-urllib UA는 403 (2026-12-02 확인). 일반 UA를 쓴다.

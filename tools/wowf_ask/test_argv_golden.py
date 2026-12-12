@@ -15,8 +15,8 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import wask.categories as cat  # noqa: E402
-import wask.claude_runner as cr  # noqa: E402
+import wask.categories as cat
+import wask.claude_runner as cr
 
 HERE = Path(__file__).resolve().parent
 GOLDEN = HERE / "testdata" / "argv_golden.json"

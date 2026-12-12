@@ -14,10 +14,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import wask.categories as categories  # noqa: E402
-import wask.claude_runner as cr  # noqa: E402
-import wask.persona as persona_mod  # noqa: E402
-from wask.executors import claude_cli  # noqa: E402
+import wask.categories as categories
+import wask.claude_runner as cr
+import wask.persona as persona_mod
+from wask.executors import claude_cli
 
 LIMIT = 32767
 WARN = int(LIMIT * 0.8)

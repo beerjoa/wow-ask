@@ -9,11 +9,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.localdb as localdb  # noqa: E402
-import wask.service as sv  # noqa: E402
-import wask.wowdb as wd  # noqa: E402
-from test_service import BASE_Q, SID, QC, Env  # noqa: E402
-from test_wowdb import FakeClient  # noqa: E402
+import wask.localdb as localdb
+import wask.service as sv
+import wask.wowdb as wd
+from test_service import BASE_Q, QC, Env
+from test_wowdb import FakeClient
 
 REAL_DB = Path(__file__).resolve().parent.parent.parent / "data" / "db" / "local.sqlite"
 

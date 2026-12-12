@@ -26,12 +26,12 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _common as C  # noqa: E402
+import _common as C
 
-import wask.claude_runner as claude_runner  # noqa: E402
-import wask.service as service  # noqa: E402
-import wask.wask_paths as wask_paths  # noqa: E402
-from wask.slots import SlotStore, render_data, fit_record  # noqa: E402
+import wask.claude_runner as claude_runner
+import wask.service as service
+import wask.wask_paths as wask_paths
+from wask.slots import SlotStore, render_data, fit_record
 
 
 # ---------------------------------------------------------------- 공통 재료

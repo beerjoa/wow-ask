@@ -453,11 +453,9 @@ def svg_path_polys(d):
                 close()
                 pos = start
                 continue
-            first = True
         else:
             if cmd is None or cmd in "zZ":
                 raise ValueError("path 명령 없음")
-            first = False
         up, rel = cmd.upper(), cmd.islower()
         if up not in _ARGS:
             raise ValueError("지원하지 않는 path 명령: " + cmd)

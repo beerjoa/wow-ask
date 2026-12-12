@@ -40,7 +40,7 @@ def import_pystray():
         import pystray
     except ImportError as ex:
         raise TrayUnavailable(f"pystray 를 불러오지 못했습니다({ex})") from ex
-    except Exception as ex:   # noqa: BLE001  (백엔드 초기화 오류 등)
+    except Exception as ex:  # (백엔드 초기화 오류 등)
         raise TrayUnavailable(f"pystray 를 시작하지 못했습니다({type(ex).__name__}: {ex})") from ex
     return pystray
 
@@ -116,7 +116,7 @@ class Tray:
         image = load_image(self.image_path, self._imaging)
         try:
             icon = ps.Icon(self.name, image, self._title, self._menu(ps))
-        except Exception as ex:   # noqa: BLE001
+        except Exception as ex:
             raise TrayUnavailable(f"트레이 아이콘을 만들지 못했습니다({type(ex).__name__}: {ex})") from ex
         self._icon = icon
 
@@ -127,7 +127,7 @@ class Tray:
 
         try:
             icon.run(setup)
-        except Exception as ex:   # noqa: BLE001
+        except Exception as ex:
             raise TrayUnavailable(f"트레이 아이콘을 실행하지 못했습니다({type(ex).__name__}: {ex})") from ex
         finally:
             self._icon = None

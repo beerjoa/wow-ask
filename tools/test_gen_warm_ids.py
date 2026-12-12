@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import gen_warm_ids as G  # noqa: E402
+import gen_warm_ids as G
 
 
 def make_db(path: Path, n: int = 50) -> None:

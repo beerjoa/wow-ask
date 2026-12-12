@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import consistency as C  # noqa: E402
+import consistency as C
 
 
 class TestClassify(unittest.TestCase):

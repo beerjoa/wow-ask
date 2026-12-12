@@ -17,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-import wask.api_catalog as ac  # noqa: E402
+import wask.api_catalog as ac
 
 PROTOCOL = "2025-03-26"
 SERVER_INFO = {"name": "wowgame", "version": "0.0.1"}

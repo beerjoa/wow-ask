@@ -275,10 +275,6 @@ class Entrance:
             s = self._sessions.get(code)
             return [dict(t) for t in s.turns] if s else []
 
-    def is_playground(self, qid: str) -> bool:
-        with self._lock:
-            return qid in self._qids
-
     def pending(self) -> int:
         with self._lock:
             self._reconcile()

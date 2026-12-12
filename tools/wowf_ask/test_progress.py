@@ -7,8 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.claude_runner as cr  # noqa: E402
-import wask.progress as pg  # noqa: E402
+import wask.claude_runner as cr
+import wask.progress as pg
 
 ALLY = {"faction": "Alliance", "race": "Human", "class": "MAGE"}
 HORDE = {"faction": "Horde", "race": "Orc", "class": "MAGE"}

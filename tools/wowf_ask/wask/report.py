@@ -21,8 +21,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-import wask.qhistory as qhistory  # noqa: E402
-import wask.wask_paths as wask_paths  # noqa: E402
+import wask.qhistory as qhistory
+import wask.wask_paths as wask_paths
 
 REPO = wask_paths.DEV_REPO
 SHORT_LOG = 8

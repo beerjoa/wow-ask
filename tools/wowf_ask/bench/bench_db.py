@@ -26,7 +26,7 @@ import tracemalloc
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _common as C  # noqa: E402
+import _common as C
 
 RO = f"file:{C.DB.as_posix()}?mode=ro"
 

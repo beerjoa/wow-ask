@@ -461,7 +461,7 @@ class TeeTest(TmpCase):
             try:
                 with file_log.tee_stdio(log, "wask install") as note:
                     body(note)
-            except Exception as ex:      # noqa: BLE001
+            except Exception as ex:
                 if raised is None:
                     raise
                 raised.append(ex)
@@ -535,7 +535,7 @@ class TeeTest(TmpCase):
         gate = []
         log = self.td / "logs" / "i.log"
         with contextlib.redirect_stdout(io.StringIO()):
-            with file_log.tee_stdio(log, "t", when=lambda: bool(gate)) as note:
+            with file_log.tee_stdio(log, "t", when=lambda: bool(gate)) as _note:
                 print("줄")
                 gate.append(1)
         self.assertEqual(len(log.read_text(encoding="utf-8").splitlines()), 2)

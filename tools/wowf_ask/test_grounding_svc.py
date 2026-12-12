@@ -1,15 +1,14 @@
 """근거 검증 관찰 모드(docs/16 5절 1단계) 서비스 연동 테스트. 실제 grounding.py 와 작은 Lexicon 을 쓴다."""
 import json
 import sys
-import time
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.grounding as grounding  # noqa: E402
-import wask.service as sv  # noqa: E402
-from test_service import BASE_Q, SID, QC, Env, read_slot  # noqa: E402
+import wask.grounding as grounding
+import wask.service as sv
+from test_service import BASE_Q, QC, Env, read_slot
 
 ASK = {**BASE_Q, "intent": "ask"}
 SECRET_BODY = "증거본문비밀XYZ"

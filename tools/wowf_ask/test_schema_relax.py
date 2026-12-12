@@ -400,7 +400,7 @@ class ServiceIntegration(unittest.TestCase):
     def test_tier_runs_and_cost_rows(self):
         import wask.service as sv
         from test_multi import ASK, wait
-        from test_service import SID, QC, Env
+        from test_service import QC, Env
         base = sv.make_fake_ask(delay=0.3, fast_delay=0.05, cost=0.02)
 
         def ask_fn(query, on_event=None, tier="deep", proc_holder=None, timeout=None, **kw):

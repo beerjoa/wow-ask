@@ -222,7 +222,7 @@ def build_service(root: Path, model: str, port: int | None, fake: bool = False):
                                  local_mcp=local_mcp, wowdb=wowdb)
 
     if fake:
-        ask_fn = fake_ask_fn  # noqa: F811
+        ask_fn = fake_ask_fn
     profiles = service.load_profiles(root / "profiles")
     local, local_cfg = None, None
     import wask.localdb as localdb

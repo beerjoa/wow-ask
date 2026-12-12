@@ -5,9 +5,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.autolink as A  # noqa: E402
-import wask.claude_runner as cr  # noqa: E402
-import wask.grounding as G  # noqa: E402
+import wask.autolink as A
+import wask.claude_runner as cr
+import wask.grounding as G
 
 DASH = Path(__file__).resolve().parent / "dashboard"
 

@@ -211,7 +211,6 @@ class TestPrefetchPlan(unittest.TestCase):
     def test_slang_topics_get_a_local_followup(self):
         """속칭(확고, 0.5티어, 보기)을 위키로만 풀고 끝내지 않고 로컬 후속 조회를 하나 붙인다(블록은 6KB 안)."""
         import wask.prefetch as P
-        import pathlib
         wiki = HERE.parents[1] / "wiki"
         if not wiki.is_dir():
             self.skipTest("wiki 없음")

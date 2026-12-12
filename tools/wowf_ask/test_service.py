@@ -10,9 +10,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.claude_runner as cr  # noqa: E402
-import wask.service as sv  # noqa: E402
-import wask.slots as sl  # noqa: E402
+import wask.claude_runner as cr
+import wask.service as sv
+import wask.slots as sl
 
 try:
     import lupa  # noqa: F401

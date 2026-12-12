@@ -21,11 +21,12 @@ import sys
 from pathlib import Path
 from urllib.parse import quote
 
-import wask.wask_paths as wask_paths  # noqa: E402  경로 계층(wowf.io 캐시 기본 위치)
-import wask.rep_standing as rs  # noqa: E402  평판 단계 이름의 단일 출처(인게임 한국어 표기)
-import wask.stat_effects as se  # noqa: E402  능력치 1포인트의 효과 표(local_list kind=gear stat 응답의 stat_effect)
+import wask.wask_paths as wask_paths  # 경로 계층(wowf.io 캐시 기본 위치)
+import wask.rep_standing as rs  # 평판 단계 이름의 단일 출처(인게임 한국어 표기)
+import wask.stat_effects as se  # 능력치 1포인트의 효과 표(local_list kind=gear stat 응답의 stat_effect)
+from wask import mcp_stdio as _stdio
+from wask.mcp_stdio import ANN_READ, PROTOCOL
 
-PROTOCOL = "2025-03-26"
 SERVER_INFO = {"name": "wowlocal", "version": "0.0.1"}
 MAX_TEXT_BYTES = 12 * 1024
 MAX_LINE_BYTES = 1024 * 1024
@@ -201,7 +202,6 @@ _ID_OR_NAME = {
 }
 # 도구 주석(MCP tools/list 의 annotations). 모델에 가는 도구 정의(TOOLS)와 따로 두고 tools/list 응답에만 붙인다(프롬프트 해시 불변).
 # 판정과 근거는 docs/36a 6.3 표. 표에 없는 도구는 ANN_READ(읽기 전용, 파괴 없음, 같은 인자면 같은 결과, 이 PC 밖과 통신 없음)
-ANN_READ = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
 ANNOTATIONS = {"wowf_io_lookup": {**ANN_READ, "openWorldHint": True}}   # wowf.io 에 GET(조회 캐시만 쓴다)
 
 TOOLS = [
@@ -6693,42 +6693,11 @@ class LocalServer:
         return _err(mid, -32601, "Method not found")
 
 
-def _ok(mid, result):
-    return {"jsonrpc": "2.0", "id": mid, "result": result}
-
-
-def _err(mid, code, message):
-    return {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": message}}
-
-
-def _result(text: str, is_error: bool) -> dict:
-    return {"content": [{"type": "text", "text": text}], "isError": is_error}
+_ok, _err, _result = _stdio.ok, _stdio.err, _stdio.text_result
 
 
 def serve(server: LocalServer, inp=None, out=None) -> None:
-    inp = inp or sys.stdin.buffer
-    out = out or sys.stdout.buffer
-    while True:
-        line = inp.readline(MAX_LINE_BYTES + 1)
-        if not line:
-            return
-        if len(line) > MAX_LINE_BYTES and not line.endswith(b"\n"):
-            while line and not line.endswith(b"\n"):
-                line = inp.readline(MAX_LINE_BYTES)
-            resp = _err(None, -32600, "message too large")
-        else:
-            s = line.decode("utf-8", "replace").strip()
-            if not s:
-                continue
-            try:
-                msg = json.loads(s)
-            except json.JSONDecodeError:
-                resp = _err(None, -32700, "Parse error")
-            else:
-                resp = _err(None, -32600, "Batch not supported") if isinstance(msg, list) else server.handle(msg)
-        if resp is not None:
-            out.write(json.dumps(resp, ensure_ascii=False, separators=(",", ":")).encode("utf-8") + b"\n")
-            out.flush()
+    _stdio.serve(server, inp, out, MAX_LINE_BYTES)
 
 
 def main(argv=None) -> int:

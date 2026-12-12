@@ -444,7 +444,7 @@ def transform(raw: dict, log=print) -> dict:
         src = raw[DATA_FILE[k]]
         fields[k] = fields_for(k, src, raw[META_FILE[k]])
         data[k], fail = parse_entries(_long_string(src, f"{k}Data"))
-        ko[k], fail_ko = parse_entries(_long_string(raw[L10N_FILE[k]], f'Lookup["koKR"]'))
+        ko[k], fail_ko = parse_entries(_long_string(raw[L10N_FILE[k]], 'Lookup["koKR"]'))
         if fail or fail_ko:
             report["parse_failures"][k] = {"data": fail[:20], "data_count": len(fail),
                                            "ko": fail_ko[:20], "ko_count": len(fail_ko)}

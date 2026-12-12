@@ -170,7 +170,7 @@ def fresh_rules(db_path: Path) -> list | None:
         wowf_db = str(C.REPO / "tools" / "wowf_db")
         if wowf_db not in sys.path:
             sys.path.insert(0, wowf_db)
-        import build as B  # noqa: E402
+        import build as B
         _ok, _msgs, report = B.check_validation(db_path=db_path)
         return report or None
     except Exception:  # 검증기를 못 불러도 내보내기는 계속한다(DB 의 마지막 빌드 보고서로 대신)

@@ -9,8 +9,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import build as B  # noqa: E402
-import questxp as QX  # noqa: E402
+import build as B
+import questxp as QX
 
 SHA = "e1850586952b2968cfe17bc2382eb7ece3cdb5af"
 CLASSIC = "QuestXP.db = {\n  [2] = {30, 2450}, -- c\n  [5] = {20, 390},\n  [7] = {2, 170},\n}\n"

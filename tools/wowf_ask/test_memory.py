@@ -12,11 +12,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.memory as memory  # noqa: E402
-import wask.retention as retention  # noqa: E402
-import wask.rpc_bridge as rpc_bridge  # noqa: E402
-import wask.service as sv  # noqa: E402
-from test_service import BASE_Q, SID, QC, Env, read_slot  # noqa: E402
+import wask.memory as memory
+import wask.retention as retention
+import wask.rpc_bridge as rpc_bridge
+import wask.service as sv
+from test_service import BASE_Q, QC, Env, read_slot
 
 ASK = {**BASE_Q, "intent": "ask"}
 TID = "K7R4XQ"   # 대화 식별자 = 스레드 코드(계약 28절)

@@ -26,7 +26,6 @@ sys.path.insert(0, str(HERE))
 import wask.addon_link as al  # noqa: E402
 import wask.cli as cli  # noqa: E402
 import wask.shortcuts as sc  # noqa: E402
-import wask.wask_paths as wp  # noqa: E402
 from test_addon_link import Base as LinkBase  # noqa: E402
 from wask.host import host_for  # noqa: E402
 
@@ -509,7 +508,7 @@ class UninstallShortcutTest(SBase):
     def test_someone_elses_shortcut_with_the_same_name_is_not_removed(self):
         theirs = fake_lnk(self.root / "theirs.exe")
         self.desk_lnk.write_bytes(theirs)
-        out = self.assert_untouched_and_recorded(self.desk_lnk, theirs)
+        self.assert_untouched_and_recorded(self.desk_lnk, theirs)
         self.assertFalse(self.prog_lnk.exists())                                        # 우리 것은 지웠다
 
     def test_a_plain_file_in_place_of_the_shortcut_is_not_removed(self):

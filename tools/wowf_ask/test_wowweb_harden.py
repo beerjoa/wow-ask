@@ -22,7 +22,7 @@ sys.path.insert(0, str(HERE))
 
 import wask.wowweb_mcp as ww  # noqa: E402
 from wask.wowweb_mcp import FetchError, Guard, WebFetcher  # noqa: E402
-from test_wowweb import Base, FakeWeb  # noqa: E402
+from test_wowweb import Base  # noqa: E402
 
 TAIL_RE = re.compile(r"^" + re.escape(ww.TAIL_MARK) + r" #([0-9a-f]{8})\]$")
 HEAD_RE = re.compile(r"^" + re.escape(ww.HEAD_MARK) + r" #([0-9a-f]{8}) — ")

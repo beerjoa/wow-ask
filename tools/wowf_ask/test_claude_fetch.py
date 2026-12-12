@@ -191,7 +191,7 @@ class FetchTest(Base):
         self.assertEqual(ua, cf.USER_AGENT)          # 사용자 이름·경로 없는 일반 이름
 
     def test_url_is_fixed_shape(self):
-        self.assertEqual(cf.url_for(REL), f"https://downloads.claude.ai/claude-code-releases/9.9.9/win32-x64/claude.exe")
+        self.assertEqual(cf.url_for(REL), "https://downloads.claude.ai/claude-code-releases/9.9.9/win32-x64/claude.exe")
         self.assertEqual(cf.BASE_URL, "https://downloads.claude.ai/claude-code-releases")
 
     def test_hash_mismatch_discards_and_keeps_current(self):

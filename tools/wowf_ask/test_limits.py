@@ -24,7 +24,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import wask.claude_runner as cr  # noqa: E402
 import wask.service as sv  # noqa: E402
 import wask.usage as U  # noqa: E402
 from wask import playground_trace, usage_sources  # noqa: E402

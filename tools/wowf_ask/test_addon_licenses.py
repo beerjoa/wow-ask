@@ -1,7 +1,6 @@
 """인게임 설정 > 라이선스 탭 데이터(docs/11 39절) 시험. NOTICE.md 와 tools/addon_licenses.json, 생성 파일 LicenseData.lua 가 어긋나지 않는지 본다(게임 실행 없음)."""
 import copy
 import importlib.util
-import json
 import re
 import subprocess
 import sys
@@ -41,7 +40,7 @@ class AddonLicensesTest(unittest.TestCase):
 
     def test_script_and_this_file_have_no_invalid_escapes(self):
         for p in (SCRIPT, Path(__file__)):
-            r = subprocess.run([sys.executable, "-W", "error", "-c", f"import ast,sys; ast.parse(open(sys.argv[1], encoding='utf-8').read())", str(p)],
+            r = subprocess.run([sys.executable, "-W", "error", "-c", "import ast,sys; ast.parse(open(sys.argv[1], encoding='utf-8').read())", str(p)],
                                capture_output=True, text=True, encoding="utf-8", timeout=60)
             self.assertEqual(r.returncode, 0, p.name + ": " + r.stderr)
 

@@ -23,12 +23,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-import sys  # noqa: E402
+import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from wask import __version__ as _wask_version  # noqa: E402  (실제 서비스와 같은 제품 버전)
-import wask.wask_paths as _wask_paths  # noqa: E402
-import wask.usage as _usage  # noqa: E402  (사용량 목업이 서비스와 같은 binding·경고 판정을 쓴다)
-import wask.persona as persona_mod  # noqa: E402  (페르소나 설정 화면 개발용 메모리 저장소)
+from wask import __version__ as _wask_version  # (실제 서비스와 같은 제품 버전)
+import wask.wask_paths as _wask_paths
+import wask.usage as _usage  # (사용량 목업이 서비스와 같은 binding·경고 판정을 쓴다)
+import wask.persona as persona_mod  # (페르소나 설정 화면 개발용 메모리 저장소)
 
 PERSONA_STORE = persona_mod.PersonaStore(None)
 MOCK_TOKEN = "dev-mock-token"             # 개발용 고정 토큰(실서버는 기동마다 새로 만든다)

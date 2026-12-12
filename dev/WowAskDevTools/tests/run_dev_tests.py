@@ -19,7 +19,7 @@ DEV_ADDON = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(DEV_ADDON), "WowAsk", "tests"))
 
 import run_tests as R  # noqa: E402
-from run_tests import (A, Backend, L, U, check, common, frames, new_mock, qs_frames, wait_idle)  # noqa: E402,F401
+from run_tests import (A, Backend, L, U, check, common, frames, new_mock, qs_frames, wait_idle)  # noqa: E402
 
 
 def sv_source(m):
@@ -1865,7 +1865,7 @@ def rt_text_in_logs(rt, texts):
 def rt_happy():
     """1. 요청 → CP → 슬롯 레코드(kind=warm_names) → QS start → NAMES(nc, i/s/q, o2/o3/o4) → QS done. 세 종류, 재시도, give_up, more/left."""
     print("[warm_roundtrip] 1. 한 번의 전체 왕복: 요청 파일 → CP → 슬롯 레코드 → 애드온 → NAMES·QS → 서비스 상태·사이드카")
-    wn = rt_mods()["wn"]
+    _wn = rt_mods()["wn"]
     long80, long81, long100, long101 = "가" * 80, "가" * 81, "나" * 100, "나" * 101
     rows = {"items": [(i, f"Real Sword {i}") for i in range(101, 111)] + [(120, "Unused Test Item"), (121, None)],
             "spells": [(2001, "Fireball"), (2002, "Old Spell"), (2003, "Gone Spell"), (2004, "Bolt")],
@@ -1901,7 +1901,7 @@ def rt_happy():
               and d and d.get("why") == "done", str((s0, d)))
         good, msg = rt_partition(rt, r, d)
         check(f"warm_roundtrip: 묶음 {r['cid']} 이름·o2·o3·o4 가 ids 를 겹침 없이 나누고 done 숫자·fr 와 같음", good, msg)
-    d1, b1 = rt.done(recs[0]["cid"]), rt.batch(recs[0]["cid"])
+    _d1, b1 = rt.done(recs[0]["cid"]), rt.batch(recs[0]["cid"])
     want_items = {101: "가죽 장화", 102: "철제 투구", 106: "1.60.0 - 시험 아이템", 108: long80, 109: "아홉째 아이템", 120: "숲의 칼날", 121: "마지막 칼"}
     check("warm_roundtrip: 아이템 이름 쌍은 i<id> 키만, 서비스가 받은 값과 같음(80자·내부 이름 모양 아이템 포함)", {int(k[1:]): v for k, v in b1["names"].items()} == want_items, str(b1))
     check("warm_roundtrip: o2=서버에 없음 103, o3=응답 없음 104, o4=쓸 수 없음(105 영어, 107 81자, 110 자리표시)",
@@ -2380,7 +2380,7 @@ def rt_retry_gap():
     m.lua.execute("WARM.silent.items[2] = 99")
     rt.request("items", rate=4)
     rt_first_done(m, rt, 90)
-    t_done = rt.now()
+    rt.now()
     w = rt.warm
     check("warm_roundtrip(gap): 한 id 가 응답 없음(to=1)으로 끝나면 서비스 상태는 queued, 그 id 는 대기열에, 시도 1", rt.done(rt.recs[0]["cid"])["to"] == "1" and w.queues["items"] == [2]
           and w.data["items"]["attempts"] == {2: 1} and rt.status()["state"] == "queued", str((w.queues, w.data["items"]["attempts"], rt.status()["state"])))
@@ -2479,7 +2479,7 @@ def rt_disconnect():
 def rt_big():
     """500개 묶음 경계: 서비스 BATCH_IDS=500 과 애드온 SVC_ID_MAX=500, id 범위 끝(99999999 는 받고 0·100000000 은 서비스가 고르지 않음), 큰 프레임 수."""
     print("[warm_roundtrip] 6. 500개 묶음과 id 범위 끝")
-    wn = rt_mods()["wn"]
+    _wn = rt_mods()["wn"]
     ids = list(range(1, 1101)) + [99999999]
     rows = {"items": [(i, f"Real {i}") for i in ids] + [(0, "Zero"), (100000000, "Too Big")]}
     names = {"items": {i: f"이름 {i}" for i in ids}}

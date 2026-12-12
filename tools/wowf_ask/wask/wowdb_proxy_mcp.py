@@ -23,7 +23,9 @@ import sys
 import threading
 from pathlib import Path
 
-PROTOCOL = "2025-03-26"
+from wask import mcp_stdio as _stdio
+from wask.mcp_stdio import PROTOCOL
+
 SERVER_INFO = {"name": "wowdb-proxy", "version": "0.0.1"}
 DEFAULT_URL = "https://azeroth.wiki/api/mcp"
 UA = "Mozilla/5.0 (compatible; wowf-ask)"   # 기본 python-urllib UA 는 403 (wowdb.py 와 같은 값)
@@ -47,16 +49,7 @@ def load_tools(path: Path = TOOLS_FILE) -> list:
     return tools
 
 
-def _ok(mid, result):
-    return {"jsonrpc": "2.0", "id": mid, "result": result}
-
-
-def _err(mid, code, message):
-    return {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": message}}
-
-
-def _result(text: str, is_error: bool) -> dict:
-    return {"content": [{"type": "text", "text": text}], "isError": is_error}
+_ok, _err, _result = _stdio.ok, _stdio.err, _stdio.text_result
 
 
 def _dump(o) -> str:

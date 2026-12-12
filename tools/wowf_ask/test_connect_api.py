@@ -357,7 +357,7 @@ class ProviderApiTest(unittest.TestCase):
         import logging
         import os
         import time
-        from wask.connect import cli_locate, spawn
+        from wask.connect import spawn
         from wask.connect.agy_auth import AGY, AgyAuth, AgyLocator
         e = self.e
         fake = Path(__file__).resolve().parent / "testdata" / "fake_cli" / "fake_agy.py"

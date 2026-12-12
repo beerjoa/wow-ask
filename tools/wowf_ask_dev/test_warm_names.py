@@ -375,7 +375,7 @@ class QsTest(Base):
         self.assertTrue(self.qs(rec, "resume"))
 
     def test_unknown_cid_is_not_ours(self):
-        rec = self.batch()
+        self.batch()
         self.assertFalse(self.c.on_qs(SID, {"cid": "deadbeef", "ev": "done", "why": "done"}))
         self.assertFalse(self.c.on_qs(SID, {"ev": "done"}))
         self.assertIsNotNone(self.c.inflight)
@@ -942,7 +942,6 @@ class ServiceTest(unittest.TestCase):
         self.assertEqual(self.warm.queues["items"], [1, 5, 2, 6, 3])
 
     def test_question_active_gets_no_warm_record(self):
-        e = self.env
         self.warm.submit("start", ["items"])
         with mock.patch.object(self.warm.channel, "busy", lambda: True):
             txt = self.cp(7)

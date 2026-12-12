@@ -1,15 +1,13 @@
 """ClaudeCliExecutor.run(req, emit, cancel) 를 하네스 없이 직접 돌린다: 정규 이벤트 흐름, 취소, 오류 종류, 계측값(docs/36a 3절)."""
-import io
-import json
 import sys
 import threading
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from wask.executors.base import CANCEL_ANSWERED, CANCEL_STALLED, CancelToken, RunRequest  # noqa: E402
-from wask.executors.claude_cli import ClaudeCliExecutor, build_argv, join_reapers  # noqa: E402
-import test_rawloop_golden as RG  # noqa: E402
+from wask.executors.base import CANCEL_ANSWERED, CANCEL_STALLED, CancelToken, RunRequest
+from wask.executors.claude_cli import ClaudeCliExecutor, build_argv, join_reapers
+import test_rawloop_golden as RG
 
 REQ = RunRequest(system="SYS", prompt="질문", tools=("WebSearch",), schema={"type": "object"}, model="haiku", tier="deep")
 

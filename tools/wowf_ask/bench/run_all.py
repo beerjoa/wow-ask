@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _common as C  # noqa: E402
+import _common as C
 
 SCRIPTS = ("bench_service.py", "bench_spawn.py", "bench_db.py", "bench_addon.py", "bench_sources.py")
 

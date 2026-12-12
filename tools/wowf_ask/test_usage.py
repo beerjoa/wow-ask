@@ -691,20 +691,17 @@ class ApiTest(unittest.TestCase):
 
 class AttachTest(unittest.TestCase):
     def test_off_under_fake_runtime(self):
-        from wask.connect.runtime import ConnectRuntime
         rt = tc.runtime(None, fake_ask=lambda *a, **k: {})
         self.assertFalse(rt.usage.enabled)
         self.assertEqual(rt.usage.collectors, {})
         self.assertTrue(hasattr(rt.spawn_kw().get("popen"), "__self__"))      # 감싸지 않은 연결 계층의 popen 그대로
 
     def test_collectors_cover_supported_routes_only(self):
-        from wask.connect.runtime import ConnectRuntime
         rt = tc.runtime(None)
         self.assertLessEqual(set(rt.usage.collectors), {"claude.cli", "codex.cli", "gemini.agy"})
         self.assertNotIn("claude.oauth", rt.usage.collectors)
 
     def test_env_off(self):
-        from wask.connect.runtime import ConnectRuntime
         with mock.patch.dict(os.environ, {U.ENV_OFF: "0"}):
             self.assertFalse(tc.runtime(None).usage.enabled)
 

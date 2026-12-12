@@ -7,7 +7,6 @@ python -X utf8 -m unittest tools/wowf_ask/test_addon_link.py
 """
 import contextlib
 import io
-import json
 import os
 import shutil
 import sys

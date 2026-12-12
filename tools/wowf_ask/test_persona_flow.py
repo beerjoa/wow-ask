@@ -10,12 +10,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.categories as K  # noqa: E402
-import wask.claude_runner as cr  # noqa: E402
-import wask.dashboard_server as ds  # noqa: E402
-import wask.persona as P  # noqa: E402
-import wask.service as sv  # noqa: E402
-import wask.slots as sl  # noqa: E402
+import wask.categories as K
+import wask.claude_runner as cr
+import wask.dashboard_server as ds
+import wask.persona as P
+import wask.service as sv
+import wask.slots as sl
 
 SID = "PeRs0n12"
 Q = {"intent": "ask", "race": "Human", "faction": "Alliance", "class": "MAGE", "level": 27, "locale": "koKR",

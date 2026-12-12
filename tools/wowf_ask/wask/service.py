@@ -27,32 +27,32 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from wask import __version__  # noqa: E402  (제품 버전의 단일 원천. VERSION 이 이 값이다)
-import wask.wask_paths as wask_paths  # noqa: E402  (경로 계층: 읽기 자원과 쓰기 데이터의 위치는 여기서만 계산한다, docs/36c 5절)
-import wask.claude_runner as claude_runner  # noqa: E402  (완성본, 수정 금지)
-from wask.slots import WINDOW, SlotStore, N_SLOTS  # noqa: E402
-import wask.circuit as circuit  # noqa: E402
-import wask.single_instance as single_instance  # noqa: E402  (변형별 단일 실행 락, docs/36c 14.6)
-import wask.ports as ports  # noqa: E402  (대시보드 포트: 18000 부터 비어 있는 첫 포트, docs/36c 14.8)
-import wask.service_info as service_info  # noqa: E402  (FE 가 포트를 아는 상태 파일 service.json)
-import wask.service_control as service_control  # noqa: E402  (트레이가 멈춤·다시 시작·종료를 전하는 제어 파일 control.json, docs/36c 11.4)
-import wask.rpc_bridge as rpc_bridge  # noqa: E402
-import wask.autolink as autolink  # noqa: E402
-import wask.term_yeonque as term_yeonque  # noqa: E402  (용어 '연퀘' 결정적 후처리, docs/14 40절)
-import wask.attribution as attribution  # noqa: E402  (출처 하단 표시: 도구 결과에 Leatrix 값이 있을 때만)
-import wask.memory as memory  # noqa: E402  (계약 26 L1 스레드 메모리)
-import wask.retention as retention_mod  # noqa: E402  (계약 26.4 보관 정리)
-import wask.collect as collect_mod  # noqa: E402  (계약 27 퀘스트 제목 수집)
-import wask.extensions as extensions  # noqa: E402  (바깥 실행기가 붙이는 프레임 처리기·상태 보기·주기 작업. 어떤 확장도 모른다)
-import wask.qhistory as qhistory  # noqa: E402  (질의 ID: 영구 기록, 로그 링, ID 해석)
-import wask.persona as persona_mod  # noqa: E402  (페르소나 검수·저장, docs/11 38절)
-from wask.executors.claude_cli import ClaudeCliExecutor  # noqa: E402  (답 캐시 서명의 경로 id)
-import wask.connect.errors as connect_errors  # noqa: E402  (질의 오류 분류: salvage 를 건너뛰는 분류, docs/36e 2.3)
-import wask.connect.limit_hold as limit_hold  # noqa: E402  (한도 도달: 신호 올리기·사용자 문구, docs/36e 2.3)
-from wask.connect.runtime import Resolved  # noqa: E402  (질의별 경로 스냅샷, docs/36e 2.7)
+from wask import __version__  # (제품 버전의 단일 원천. VERSION 이 이 값이다)
+import wask.wask_paths as wask_paths  # (경로 계층: 읽기 자원과 쓰기 데이터의 위치는 여기서만 계산한다, docs/36c 5절)
+import wask.claude_runner as claude_runner  # (완성본, 수정 금지)
+from wask.slots import WINDOW, SlotStore, N_SLOTS
+import wask.circuit as circuit
+import wask.single_instance as single_instance  # (변형별 단일 실행 락, docs/36c 14.6)
+import wask.ports as ports  # (대시보드 포트: 18000 부터 비어 있는 첫 포트, docs/36c 14.8)
+import wask.service_info as service_info  # (FE 가 포트를 아는 상태 파일 service.json)
+import wask.service_control as service_control  # (트레이가 멈춤·다시 시작·종료를 전하는 제어 파일 control.json, docs/36c 11.4)
+import wask.rpc_bridge as rpc_bridge
+import wask.autolink as autolink
+import wask.term_yeonque as term_yeonque  # (용어 '연퀘' 결정적 후처리, docs/14 40절)
+import wask.attribution as attribution  # (출처 하단 표시: 도구 결과에 Leatrix 값이 있을 때만)
+import wask.memory as memory  # (계약 26 L1 스레드 메모리)
+import wask.retention as retention_mod  # (계약 26.4 보관 정리)
+import wask.collect as collect_mod  # (계약 27 퀘스트 제목 수집)
+import wask.extensions as extensions  # (바깥 실행기가 붙이는 프레임 처리기·상태 보기·주기 작업. 어떤 확장도 모른다)
+import wask.qhistory as qhistory  # (질의 ID: 영구 기록, 로그 링, ID 해석)
+import wask.persona as persona_mod  # (페르소나 검수·저장, docs/11 38절)
+from wask.executors.claude_cli import ClaudeCliExecutor  # (답 캐시 서명의 경로 id)
+import wask.connect.errors as connect_errors  # (질의 오류 분류: salvage 를 건너뛰는 분류, docs/36e 2.3)
+import wask.connect.limit_hold as limit_hold  # (한도 도달: 신호 올리기·사용자 문구, docs/36e 2.3)
+from wask.connect.runtime import Resolved  # (질의별 경로 스냅샷, docs/36e 2.7)
 
 try:  # 진행 단계·확인된 사실 (계약 22, Q 소유 progress.py). 없으면 같은 시그니처의 최소 스텁
-    from wask.progress import StageTracker, facts_from_tool_result  # noqa: E402
+    from wask.progress import StageTracker, facts_from_tool_result
 except ImportError:  # pragma: no cover
     _STUB_MAP = (("mcp__wowlocal", "lookup", "로컬 DB 조회"), ("wowlocal", "lookup", "로컬 DB 조회"),
                  ("mcp__wowdb", "lookup", "wowdb에서 확인"), ("wowdb", "lookup", "wowdb에서 확인"),
@@ -336,7 +336,7 @@ EPOCH_FILES = (
     "wask/progress.py",         # 확인된 사실의 참조(facts_from_tool_result → DeepProgress.factrefs): 줄 먼저 쓰기(_on_lines)가
                                 # 엔티티로 넣어 finalize_refs 뒤 refs 에 남고, deep 실패 시 그 답이 최종으로 캐시된다
     # 도구(MCP 서버와 그 계산 모듈): 도구 정의와 결과 문장이 답을 바꾼다
-    "wask/local_mcp.py", "wask/rep_standing.py", "wask/stat_effects.py", "wask/xp_estimate.py", "wask/zone_xp.py", "wask/routing_geo.py",
+    "wask/mcp_stdio.py", "wask/local_mcp.py", "wask/rep_standing.py", "wask/stat_effects.py", "wask/xp_estimate.py", "wask/zone_xp.py", "wask/routing_geo.py",
     "wask/leveling_route.py", "wask/wowf_io.py", "wask/profiles.py",
     "wask/wiki_mcp.py", "wask/wiki.py",
     "wask/state_mcp.py",

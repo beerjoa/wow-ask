@@ -13,9 +13,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.dashboard_server as ds  # noqa: E402
-import wask.service as sv  # noqa: E402
-import wask.slots as sl  # noqa: E402
+import wask.dashboard_server as ds
+import wask.service as sv
+import wask.slots as sl
 
 SID = "AbCd1234"
 QC = "K7R4XQ"   # 질의 ID 스레드 코드(계약 28절): 시험 질의 ID 는 f"{QC}-001" 모양
@@ -561,7 +561,6 @@ class ProvidersViewTest(unittest.TestCase):
         self.assertIn("location.replace(", guard)
 
     def test_every_status_state_badge_and_error_code_has_screen_text(self):
-        import re
         import wask.connect.errors as er
         import wask.connect.routes as ro
         import wask.connect.status as stt
@@ -957,7 +956,6 @@ class ViewRegistryNodeTests(unittest.TestCase):
 
     def test_call_sites_are_wired(self):
         """호출 자리는 문자열로만 본다: start() 가 가드를 부르고, 상단 띠가 배지를 그리고, 보기 파일이 안내 규칙을 쓴다."""
-        import re
         start = self.app[self.app.index("  function start() {"):]
         self.assertRegex(start[:start.index("bootstrap();")], r"guardSetup\(\);")
         top = self.app[self.app.index("function renderTopbar()"):]

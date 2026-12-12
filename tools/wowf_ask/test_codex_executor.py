@@ -23,7 +23,7 @@ sys.path.insert(0, str(HERE))
 
 import wask.claude_runner as cr  # noqa: E402
 import wask.prompts as prompts  # noqa: E402
-from wask.connect import child_env, codex_auth, errors, jobobj  # noqa: E402
+from wask.connect import child_env, codex_auth, jobobj  # noqa: E402
 from wask.connect.status import AuthContext, BaseAuth  # noqa: E402
 from wask.executors import codex_cli as cx  # noqa: E402
 from wask.executors.base import CancelToken, McpServer, RunRequest  # noqa: E402

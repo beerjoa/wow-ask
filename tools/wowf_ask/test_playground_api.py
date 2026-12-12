@@ -865,7 +865,7 @@ class LocalDataApiTest(unittest.TestCase):
         code, r = e.ask_post(SENTINEL)
         self.assertEqual(code, 202)
         self.assertIsNone(r["ctx_label"])
-        rec = e.wait_done(r["qid"])
+        e.wait_done(r["qid"])
         q = e.ask.calls[-1]["q"]
         self.assertEqual(q["race"], pg.BARE["race"])
         self.assertNotIn("가정", json.dumps(r, ensure_ascii=False))

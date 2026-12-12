@@ -7,9 +7,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.autolink as al  # noqa: E402
-import wask.service as sv  # noqa: E402
-from test_service import BASE_Q, SID, QC, Env  # noqa: E402
+import wask.autolink as al
+import wask.service as sv
+from test_service import BASE_Q, QC, Env
 
 # 사용자 스크린샷 사례: 로그 퀘스트 2개, wowlocal(local_quest 301) 결과의 NPC 2명
 LOG = [{"id": 301, "title": "아이언포지에 보고", "lv": 15}, {"id": 256, "title": "초크술 현상수배", "lv": 22}]
@@ -698,7 +698,6 @@ class KoNameTokenTest(unittest.TestCase):
 
     def test_service_known_counts_unique_korean_names_only(self):
         """_finalize 의 원격 해석 제외 목록: 한글 이름이 하나뿐일 때만 이미 아는 이름이다."""
-        import wask.claude_runner as cr
         seen = []
 
         class Svc(sv.AskService):

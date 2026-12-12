@@ -7,10 +7,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.dashboard_server as ds  # noqa: E402
-import wask.profiles as profiles  # noqa: E402
-import wask.service as sv  # noqa: E402
-from test_service import BASE_Q, SID, QC, Env, LuaRuntime, lua_load, read_slot  # noqa: E402
+import wask.dashboard_server as ds
+import wask.profiles as profiles
+import wask.service as sv
+from test_service import BASE_Q, QC, Env, LuaRuntime, lua_load, read_slot
 
 PID = "1a2b3c4d"
 SECRET_TITLE = "비밀퀘스트제목XYZ"

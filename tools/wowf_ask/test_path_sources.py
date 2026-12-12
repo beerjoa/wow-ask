@@ -15,7 +15,6 @@ AST 로 본다(독스트링과 도움말 문장의 `data/ask/…` 같은 설명�
 """
 import ast
 import re
-import sys
 import unittest
 from pathlib import Path
 

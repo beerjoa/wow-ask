@@ -10,9 +10,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.service as sv  # noqa: E402
-import wask.wowdb as wd  # noqa: E402
-from test_service import BASE_Q, SID, QC, Env, LuaRuntime, lua_load, read_slot  # noqa: E402
+import wask.service as sv
+import wask.wowdb as wd
+from test_service import BASE_Q, QC, Env, LuaRuntime, lua_load, read_slot
 
 
 def ability(name, ranks, icon="/assets/forever/icons/135846-deb65f180e2e.webp"):

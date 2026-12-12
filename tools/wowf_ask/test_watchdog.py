@@ -8,8 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.claude_runner as cr  # noqa: E402
-import wask.watchdog as wdg  # noqa: E402
+import wask.claude_runner as cr
+import wask.watchdog as wdg
 
 Q = cr.validate_query({"intent": "ask", "race": "Human", "faction": "Alliance", "class": "MAGE", "level": 25,
                        "text": "아우버다인에 가면 뭐해?"})
@@ -195,7 +195,7 @@ class SalvageTest(unittest.TestCase):
         self.assertNotIn("저장됨", d)            # 메모 쓰기 도구 제외
         self.assertNotIn('"source"', d)
         self.assertEqual(d.count("아우버다인\",\"faction"), 1)   # 같은 본문 한 번
-        big = [{"name": f"mcp__wowlocal__local_npc", "ok": True, "body": json.dumps({"i": i, "pad": "가" * 5000})}
+        big = [{"name": "mcp__wowlocal__local_npc", "ok": True, "body": json.dumps({"i": i, "pad": "가" * 5000})}
                for i in range(10)]
         self.assertLessEqual(len(cr.build_evidence_digest(big).encode("utf-8")), cr.EVIDENCE_MAX_BYTES)
         self.assertLessEqual(len(cr.build_evidence_digest(big, 3000).encode("utf-8")), 3000)

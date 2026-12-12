@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 import wask.wask_paths as wask_paths
-from wask.lines_clean import dedupe_refs, is_empty_item, normalize_indent
+from wask.lines_clean import dedupe_refs, is_empty_item, normalize_indent  # noqa: F401  파사드로 다시 내보낸다(test_runner_facade)
 import wask.persona as persona_mod
 
 import wask.categories as categories

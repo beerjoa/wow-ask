@@ -1,5 +1,4 @@
 """wowlocal 선행 퀘스트 평가(gate). 지금 받을 수 있는 퀘스트인지 플레이어 진행으로 판정한다. 합성 DB와 프로필만 쓴다."""
-import json
 import shutil
 import sqlite3
 import sys
@@ -9,8 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import wask.local_mcp as LM  # noqa: E402
-import wask.profiles as pf  # noqa: E402
+import wask.local_mcp as LM
+import wask.profiles as pf
 
 PID = "3fa9c2d1"
 # 실제 사례: 타릴준(19)과 어둠의 마법(115)은 preQuestGroup [20, 98387] 이라 둘 다 끝내야 받는다. 98387 은 진행 중, 20 은 완료.

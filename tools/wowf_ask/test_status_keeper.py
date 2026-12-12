@@ -17,7 +17,7 @@ sys.path.insert(0, str(HERE))
 
 import wask.addon_select as asel  # noqa: E402
 from wask.connect import routes, runtime as rtm, status as stm  # noqa: E402
-from wask.connect.status import BaseAuth, RouteStatus, StatusCache  # noqa: E402
+from wask.connect.status import BaseAuth, RouteStatus  # noqa: E402
 from wask.settings_store import defaults  # noqa: E402
 import test_connect as tc  # noqa: E402
 import test_addon_select as tas  # noqa: E402
