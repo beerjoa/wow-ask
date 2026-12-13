@@ -71,6 +71,45 @@ class RouteSigTest(unittest.TestCase):
         self.assertNotEqual(sv.FAKE_ROUTE_ID, CLAUDE)
 
 
+class LangKeyTest(unittest.TestCase):
+    """답 캐시 키의 언어: locale 이 koKR(또는 없음)이면 키가 예전과 바이트 같고, 그 밖이면 `|lang=en` 이 붙는다."""
+    # 변경 전(40d1233) cache_key 값. 한국어 키는 이 문자열에서 한 글자도 바뀌면 안 된다
+    GOLDEN_PRESET = "hunt|Alliance|Human|HUNTER|10-14|"
+    GOLDEN_ASK = "ask|Alliance|Human|HUNTER|10-14||c07a60be68e7"
+
+    def test_ko_key_is_byte_identical(self):
+        self.assertEqual(cr.cache_key(q_of()), self.GOLDEN_PRESET)
+        self.assertEqual(cr.cache_key(q_of(intent="ask", text="도끼  어디서 팔아요")), self.GOLDEN_ASK)
+
+    def test_missing_or_ko_locale_is_ko(self):
+        base = {k: v for k, v in BASE_Q.items() if k != "locale"}
+        no_locale = cr.validate_query(sv.query_input(base))
+        self.assertEqual(cr.cache_key(no_locale), self.GOLDEN_PRESET)
+        self.assertEqual(cr.query_lang(no_locale), "ko")
+        self.assertEqual(cr.query_lang({"locale": "koKR"}), "ko")
+        self.assertEqual(cr.query_lang({}), "ko")
+        self.assertEqual(cr.query_lang({"locale": ""}), "ko")
+        self.assertEqual(cr.query_lang({"locale": None}), "ko")
+
+    def test_non_ko_locale_is_en_and_splits_the_key(self):
+        for loc in ("enUS", "enGB", "deDE", "frFR"):
+            self.assertEqual(cr.query_lang({"locale": loc}), "en", loc)
+            self.assertEqual(cr.cache_key(q_of(locale=loc)), self.GOLDEN_PRESET + "|lang=en", loc)
+        self.assertEqual(cr.cache_key(q_of(locale="enUS", intent="ask", text="도끼  어디서 팔아요")), self.GOLDEN_ASK + "|lang=en")
+        self.assertNotEqual(cr.cache_key(q_of(locale="enUS")), cr.cache_key(q_of(locale="koKR")))
+        self.assertEqual(cr.cache_key(q_of(locale="enUS")), cr.cache_key(q_of(locale="deDE")))     # 언어 단위(en)로만 가른다
+
+    def test_zone_and_lang_both_in_key(self):
+        ko, en = cr.cache_key(q_of(zone="엘윈 숲")), cr.cache_key(q_of(zone="엘윈 숲", locale="enUS"))
+        self.assertEqual(ko, self.GOLDEN_PRESET + "엘윈 숲")
+        self.assertEqual(en, ko + "|lang=en")
+
+    def test_sig_is_not_changed_by_lang(self):
+        """언어는 키에서만 가른다. 서명(경로|모델|개인 상태)은 그대로다."""
+        r = sv.cache_route(CLAUDE, "haiku")
+        self.assertEqual(sv.answer_sig(r, q_of()), sv.answer_sig(r, q_of(locale="enUS")))
+
+
 class ServiceCachePathTest(unittest.TestCase):
     """실제 서비스의 조회·저장 경로(가짜 runner)로 다른 경로·모델의 답이 재사용되지 않음을 본다."""
 
@@ -97,6 +136,17 @@ class ServiceCachePathTest(unittest.TestCase):
         self.assertEqual(self.ask(CLAUDE, ""), 4)                 # 빈 모델끼리는 같다
         key = cr.cache_key(q_of())
         self.assertTrue(self.e.cache.data[key]["sig"].startswith(f"{CLAUDE}|-|"))
+
+    def test_lang_is_not_reused(self):
+        """같은 프리셋·같은 지역이어도 locale(언어)이 다르면 서로의 캐시를 맞히지 않는다."""
+        self.assertEqual(self.ask(CLAUDE, "haiku", locale="koKR"), 1)
+        self.assertEqual(self.ask(CLAUDE, "haiku", locale="koKR"), 1)       # 한국어끼리 적중
+        self.assertEqual(self.ask(CLAUDE, "haiku", locale="enUS"), 2)       # 영어는 한국어 답을 받지 않는다
+        self.assertEqual(self.ask(CLAUDE, "haiku", locale="enUS"), 2)       # 영어끼리 적중
+        self.assertEqual(self.ask(CLAUDE, "haiku", locale="koKR"), 2)       # 한국어는 영어 답으로 덮이지 않았다
+        keys = sorted(self.e.cache.data)
+        self.assertEqual(len(keys), 2)
+        self.assertTrue(keys[1].endswith("|lang=en") and not keys[0].endswith("|lang=en"))
 
     def test_fake_route_answer_is_not_served_to_real_route(self):
         self.assertEqual(self.ask(sv.FAKE_ROUTE_ID, cr.MODEL), 1)
