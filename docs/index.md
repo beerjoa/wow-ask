@@ -39,6 +39,7 @@
 | [36i-addon-model-select](36i-addon-model-select.md) | 애드온 채팅창 모델 선택(2026-12-09 지시, 구현됨): 현 창 레이아웃·슬롯 운반·사용량 줄·`selection` 조사, 공유 `selection` 하나와 게임 입구(`SEL` 프레임, CP 방식 예약 슬롯, 응답 `status="sel"`), 상태별 동작·호환·진행 중 질의·답 캐시, UI 후보 비교와 사용량 줄 팝업 선택안(목업·문구 koKR/enUS), 변경 파일·시험·단계 S1~S5, 미검증·위험, 결정 D1 |
 | [37-curseforge-release](37-curseforge-release.md) | CurseForge 릴리스(정식 애드온 `WowAsk` 만): 프로젝트 사실(Project ID, 실험 프로젝트, 게임 버전 id), 저장소 안 zip 빌드·검사 스크립트를 택한 이유, 워크플로(`v*` 태그와 수동 dry-run, 시크릿 `CF_API_KEY`), 태그·버전 규칙과 절차, 시크릿 등록·토큰 재발급, 롤백과 Aside·사용자의 몫. 영어 등록 문안 [curseforge-listing](curseforge-listing.md). 정식·dev 이름은 [36c](36c-packaging.md) 14절 |
 | [39-db-fill-research](39-db-fill-research.md) | 로컬 DB 빈 칸 채우기: 한글 이름·속성 빈 칸 현황, 클라이언트 DB2 캐시 `DBCache.bin` 형식과 채움 양, 개발용 애드온 워머(`/wask warm`), 결정과 구현(10절)·운영 절차 |
+| [40-english-localization](40-english-localization.md) | 영문화 계획(조사 완료, 결정 대기): 애드온·랜딩·대시보드·서비스 로직·입력·출력의 층별 현황과 한국어 전제 지점, 결정 D-1~D-11, 단계 P0~P10, 시험 전략, 위험. 작업 항목 111개는 [results/i18n-audit/](results/i18n-audit/01-service-prompts.md) 의 층별 보고서 5개 |
 | [32-agent-session-and-boot-cost-research](32-agent-session-and-boot-cost-research.md) | 에이전트 세션 유지와 CLI 기동 비용 조사: 질의 시간 분해(기동·모델·도구·종료 대기), 세션 방식 후보 비교(예비 프로세스, 상주 다중 턴, SDK 재검토), 구독 로그인 제공자별 상주 프로토콜, Supervisor 설계안, 파일럿 실험 계획 |
 | [23-question-categories-harness](23-question-categories-harness.md) | 질문 범주 분류와 범주별 하네스, 선행 퀘스트(gate), 좌표 비표시 정책, 파이프라인 화면과 로컬 우선 모드, 두 세대 기억 |
 | [26-godjohnson-data-inventory](26-godjohnson-data-inventory.md) | 갓존슨·Questie·Leatrix 설치본 데이터 인벤토리(라이선스, 우리 DB 대비 공백·충돌), 공백 우선순위, 취합 교차 검증 설계(후보 ①②③과 교차 검증은 구현, ④는 받아 고정만) |
@@ -64,6 +65,7 @@
 | [ontology/](results/ontology/data_category_map.md) | 17 부속: 데이터 범주 지도, [CQ 카탈로그](results/ontology/competency_questions.csv), [출처](results/ontology/sources.md) |
 | [web-search/](results/web-search/benchmark.md) | 18 부속: 웹 검색 실측, [출처](results/web-search/sources.md) |
 | [memory/](results/memory/comparison.md) | 19 부속: 메모리 후보 비교, [출처](results/memory/sources.md) |
+| [i18n-audit/](results/i18n-audit/01-service-prompts.md) | 40 부속: 영문화 층별 조사 5개(서비스 프롬프트, 도구 출력·데이터, 텍스트 입력, 대시보드·랜딩·UX, 애드온 검증)와 작업 항목 표 |
 
 ## LLM 위키 (`../wiki/`)
 에이전트가 MCP `wowwiki`로 읽는 커밋 대상 위키. 규칙 [`wiki/README.md`](../wiki/README.md), 확장 자리 [`wiki/_plan.md`](../wiki/_plan.md), 페이지 [`guides/cozy-bedroll`](../wiki/guides/cozy-bedroll.md) · [`-alliance`](../wiki/guides/cozy-bedroll-alliance.md) · [`-horde`](../wiki/guides/cozy-bedroll-horde.md).
