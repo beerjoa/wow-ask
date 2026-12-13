@@ -381,8 +381,9 @@ local function buildTitleBar(f)
   -- 대화 스레드 (24.4): 목록 접기 탭(패널 옆, 창 직속; 목록 패널은 대화 영역 옆에서 만든다)
   A.BuildThreadBar(f)
   -- 설정 버튼: 설정 창(기본 탭)
+  local ghostW = K.ghostBtnW()   -- 투명 모드 버튼 폭(영어는 `Transparent` 때문에 더 넓다). 왼쪽 이웃인 설정 버튼의 앵커가 따른다
   U.setBtn = makeButton(bar or f, A.GName("SettingsButton"), L("설정"), A.Lang() == "en" and 64 or 48, 22, "header", 1)   -- 영어 `Settings` 는 48 에 들어가지 않는다
-  call(U.setBtn, "SetPoint", "TOPRIGHT", f, "TOPRIGHT", -36 - 84 - 4, -4)
+  call(U.setBtn, "SetPoint", "TOPRIGHT", f, "TOPRIGHT", -36 - ghostW - 4, -4)
   call(U.setBtn, "SetScript", "OnClick", function() A.ToggleSettings() end)
   -- 크기 단계 버튼: 설정 버튼 바로 왼쪽 6px(설정 버튼 기준 상대 앵커라 다른 제목 줄 버튼이 빠져도 따라간다). 누를 때마다 소 -> 중 -> 대 -> 소
   U.scaleBtn = makeButton(bar or f, A.GName("ScaleButton"), scaleLabel(), A.SCALE_BTN_W, 22, "header", 1)
@@ -401,7 +402,7 @@ local function buildTitleBar(f)
   end)
   call(U.scaleBtn, "SetScript", "OnLeave", function() call(A.G("GameTooltip"), "Hide") end)
   -- 투명 모드(내부 이름 ghost) 켜기/해제: 제목 줄 버튼은 고스트 중에도 마우스가 켜져 있어 같은 버튼으로 해제한다
-  U.ghostBtn = makeButton(bar or f, A.GName("GhostButton"), L("투명 모드"), 84, 22, "header", 1)
+  U.ghostBtn = makeButton(bar or f, A.GName("GhostButton"), L("투명 모드"), ghostW, 22, "header", 1)
   call(U.ghostBtn, "SetPoint", "TOPRIGHT", f, "TOPRIGHT", -36, -4)
   call(U.ghostBtn, "SetScript", "OnClick", function() A.ToggleGhost() end)   -- 켜진 동안 라벨은 '투명 해제'
   call(U.ghostBtn, "SetScript", "OnEnter", function(self)

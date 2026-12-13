@@ -350,6 +350,16 @@ local function gripArt(btn)
   return false
 end
 
+-- 버튼 폭: 한국어 폭(koW)은 그대로 두고, 영어 문구가 넘치는 버튼만 영어 화면에서 enW 를 쓴다(폭은 만들 때 한 번 정해진다).
+-- 영어 폭은 와스크 글꼴 13px 실측에 여유 12 와 글꼴 차이 8%를 더한 값이다. 게임 글꼴(FRIZQT)에서의 실제 폭은 [미검증].
+local function langW(koW, enW)
+  if A.Lang() == "en" then return enW end
+  return koW
+end
+
+-- 제목 줄(메인 창, 답변 팝업)의 `투명 모드` 버튼 폭. `투명 해제` 도 이 폭에 들어간다. 옆 버튼의 앵커가 이 폭을 따른다.
+local function ghostBtnW() return langW(84, 96) end
+
 -- 다른 UI 파일이 가져다 쓰는 공용 도구와 상수
 U.kit = {
   call = call,
@@ -363,6 +373,8 @@ U.kit = {
   skinBg = skinBg,
   colorOf = colorOf,
   makeButton = makeButton,
+  langW = langW,
+  ghostBtnW = ghostBtnW,
   makeLink = makeLink,
   setEnabled = setEnabled,
   show = show,

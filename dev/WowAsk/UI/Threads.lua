@@ -134,7 +134,7 @@ function A.BuildThreadPanel(f)
       r.when = makeText(row, 11, "dim")
       call(r.when, "SetPoint", "BOTTOMLEFT", row, "BOTTOMLEFT", 14, 5)
       call(r.when, "SetWidth", 60)
-      r.del = makeButton(row, nil, L("삭제"), 40, 18)
+      r.del = makeButton(row, nil, L("삭제"), K.langW(40, 58), 18)
       call(r.del, "SetPoint", "BOTTOMRIGHT", row, "BOTTOMRIGHT", -2, 2)
       call(row, "SetScript", "OnClick", function(_, button)
         if not r.tid then return end

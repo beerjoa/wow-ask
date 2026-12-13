@@ -10187,6 +10187,94 @@ def sc_locale_keys():
     check("locale_keys: 영어 값에 한글이 없다(고유 이름은 KEEP_HANGUL_IN_EN)", not hang, str(hang[:10]))
 
 
+def sc_locale_ko_invariant():
+    print("[locale_ko_invariant] 한국어 불변: 한국어 화면의 A.L 은 원문을 그대로 돌려주고(자리표시 없는 키 전부), 내부 한국어 표(종족·진영 이름, 평판 단계, 스킬 머리글)는 화면 언어와 무관하며, 동적으로 쓰는 키는 영어 표에 있다")
+    m = new_mock("locale_ko_inv")
+    boot(m)
+    a = A(m)
+    en = m.to_py(a.EN)
+    ko_bad = [k[:30] for k in en if "%" not in k and U(a.L(L(k))) != k]
+    check(f"locale_ko_invariant: 한국어 화면에서 A.L(원문) == 원문 (자리표시 없는 영어 표 키 {sum(1 for k in en if '%' not in k)}개)", not ko_bad, str(ko_bad[:5]))
+    check("locale_ko_invariant: A.Lang() == ko", U(a.Lang()) == "ko")
+    # 표의 값(종족·진영·자동 이름)을 화면에서 A.L 로 바꾸는 경로가 쓰는 키: 소스 literal 로는 보이지 않으므로 여기서 영어 표 존재를 확인한다
+    T = a.Theme
+    dyn = ["자동"]
+    dyn += [U(T.COMMON_LABEL[f]) for f in lua_list(T.FACTIONS)]
+    dyn += [U(T.FACTION_KO[f]) for f in lua_list(T.FACTIONS)]
+    dyn += [U(T.RACE[k].name) for k in lua_list(T.ORDER)]
+    miss = [k for k in dyn if k not in en]
+    check(f"locale_ko_invariant: 종족·진영·자동 선택 이름 {len(dyn)}개가 영어 표에 있다(동적 키)", not miss, str(miss))
+    # 내부 한국어 표는 화면 언어를 따르지 않는다: 영어 설정에서도 같은 값(서비스로 가는 STATE 프레임과 스킬 머리글 매칭은 언어와 무관)
+    src = open(os.path.join(ADDON, "State", "State.lua"), encoding="utf-8").read()
+    tbl = re.search(r"local REP_STANDING_KO = \{([^}]*)\}", src)
+    check("locale_ko_invariant: 평판 내장표(REP_STANDING_KO)는 A.L/A.N 을 거치지 않은 한국어 원문 8개", tbl is not None and len(re.findall(r'"([^"]+)"', tbl.group(1))) == 8 and "A." not in tbl.group(1))
+    meta = open(os.path.join(ADDON, "Core", "Meta.lua"), encoding="utf-8").read()
+    ph = re.search(r"local PROF_HEADERS = \{([^}]*)\}", meta)
+    check("locale_ko_invariant: 스킬 머리글 표(PROF_HEADERS)는 A.L 을 거치지 않고 영어·한국어 머리글을 모두 담는다", ph is not None and "A." not in ph.group(1) and "Professions" in ph.group(1) and "전문 기술" in ph.group(1))
+
+
+def sc_btn_fit():
+    print("[btn_fit] 버튼 폭: 한국어 폭은 그대로, 영어에서 넘치던 버튼(설치 방법·연결 확인·투명 모드·삭제·언어 줄)은 글자(대괄호 포함)가 폭 안, 이웃 버튼 앵커가 따라온다")
+    # (1) 한국어: 이전 상수 그대로
+    be = Backend(default={"delay": 0.5, "lines": ["answer line"], "refs": []})
+    m = new_mock("btn_fit_ko", be)
+    boot(m)
+    m.slash("")
+    u, a = A(m).ui, A(m)
+    m.slash("설정")
+    ko = {
+        "설치 방법 폭": u.svcBtn._w == 96, "연결 확인 폭": u.svcCheck._w == 96, "연결 확인 x": u.svcCheck._point[4] == 12 + 96 + 6,
+        "투명 모드 폭": u.ghostBtn._w == 84, "설정 버튼 앵커": u.setBtn._point[4] == -36 - 84 - 4,
+        "언어 자동 폭": u.langBtns["auto"]._w == 130, "언어 한국어 폭": u.langBtns["ko"]._w == 76, "언어 English 폭": u.langBtns["en"]._w == 76,
+        "다시 불러오기 폭": u.langReload._w == 140, "삭제 폭": u.thrRows[1]["del"]._w == 40,
+    }
+    check("btn_fit(ko): 버튼 폭과 앵커가 영어 대응 이전 값 그대로", all(ko.values()), str([k for k, v in ko.items() if not v]))
+    # (2) 영어
+    m = new_mock("btn_fit_en", Backend(default={"delay": 0.5, "lines": ["answer line"], "refs": []}))
+    m.lua.execute(L('WowAskDB = { lang = "en" }'))
+    boot(m)
+    m.slash("")
+    u, a = A(m).ui, A(m)
+    m.slash("설정")
+    en = m.to_py(A(m).EN)
+    sz = lambda b: b._fs._size or 12
+    fits = lambda b, labels: all(mock_w(s, sz(b)) + 8 <= b._w for s in labels)
+    rows = {
+        "How to install": (u.svcBtn, [text(u.svcBtn)]),
+        "Check connection": (u.svcCheck, [text(u.svcCheck)]),
+        "Transparent/Solid": (u.ghostBtn, [en["투명 모드"], en["투명 해제"]]),
+        "Delete(스레드 줄)": (u.thrRows[1]["del"], [text(u.thrRows[1]["del"])]),
+        "Reload UI now": (u.langReload, [text(u.langReload)]),
+    }
+    for cid, b in u.langBtns.items():
+        lab = text(b).strip("[]")
+        rows["언어 " + cid] = (b, [lab, "[" + lab + "]"])
+    bad = [k for k, (b, labs) in rows.items() if not fits(b, labs)]
+    check("btn_fit(en): 넘치던 버튼의 영어 글자(선택 대괄호 포함)가 폭 안(좌우 여유 8, 모의 글자 폭 모델)", not bad, str([(k, rows[k][1], rows[k][0]._w) for k in bad]))
+    check("btn_fit(en): 폭이 넓어진 버튼 값(설치 110, 확인 134, 투명 96, 삭제 58, 자동 150, 다시 불러오기 110)",
+          (u.svcBtn._w, u.svcCheck._w, u.ghostBtn._w, u.thrRows[1]["del"]._w, u.langBtns["auto"]._w, u.langReload._w) == (110, 134, 96, 58, 150, 110))
+    check("btn_fit(en): 설치·확인 버튼과 안내 글이 겹치지 않는다(확인 버튼 x = 12 + 설치 폭 + 6, 안내 글 시작 > 확인 버튼 오른쪽 끝)",
+          u.svcCheck._point[4] == 12 + u.svcBtn._w + 6 and u.svcHint._points[4] > u.svcCheck._point[4] + u.svcCheck._w)
+    check("btn_fit(en): 안내 글(Shows the install guide address.)이 한 줄 폭 안", u.svcHint.GetStringWidth(u.svcHint) <= u.svcHint._w, str((u.svcHint.GetStringWidth(u.svcHint), u.svcHint._w)))
+    row_end = u.langReload._point[4] + u.langReload._w
+    check("btn_fit(en): 언어 줄이 창 폭 540 - 12 안, 다시 불러오기 버튼이 English 버튼 오른쪽", row_end <= 540 - 12 and u.langReload._point[4] >= u.langBtns["en"]._point[4] + u.langBtns["en"]._w, str(row_end))
+    check("btn_fit(en): 설정 버튼 앵커가 넓어진 투명 모드 버튼을 따라간다(-36 - 폭 - 4), 두 버튼이 겹치지 않는다",
+          u.setBtn._point[4] == -36 - u.ghostBtn._w - 4 and -u.setBtn._point[4] >= 36 + u.ghostBtn._w)
+    title_end = a.TITLE_X + mock_w(text(u.title), 18) + 6 + mock_w(text(u.subtitle), 13)
+    check("btn_fit(en): 최소 창 폭에서 제목·부제와 오른쪽 버튼(닫기·투명·설정·배율)이 겹치지 않는다",
+          title_end <= a.MIN_W - (36 + u.ghostBtn._w + 4 + u.setBtn._w + a.SCALE_BTN_GAP + a.SCALE_BTN_W), str((title_end, a.MIN_W)))
+    # (3) 답변 팝업 제목 줄
+    m = new_mock("btn_fit_popup", Backend(default={"delay": 0.5, "lines": ["답 한 줄"]}))
+    m.lua.execute(L('WowAskDB = { lang = "en" }'))
+    boot(m)
+    ask_wait(m)
+    P = A(m).ui.popup
+    pg = P.ghostBtn
+    check("btn_fit(en): 팝업 투명 모드 버튼(Transparent/Solid)이 폭 안, 배율 버튼 앵커가 그 폭을 따른다", fits(pg, [en["투명 모드"], en["투명 해제"]]) and pg._w == 96 and P.scaleBtn._point[4] == -(30 + pg._w + 4), str((pg._w, P.scaleBtn._point[4])))
+    pop_title_end = 30 + mock_w(text(P.title), 16)
+    check("btn_fit(en): 팝업 최소 폭 300 에서 제목과 오른쪽 버튼이 겹치지 않는다", pop_title_end <= A(m).POPUP_MIN_W - (30 + pg._w + 4 + P.scaleBtn._w), str(pop_title_end))
+
+
 KEEP_HANGUL_IN_EN = set()   # 영어 값에 한글을 일부러 남기는 키(예: 한글 슬래시 낱말을 안내하는 문구)
 
 
@@ -13229,7 +13317,7 @@ SCENARIOS = [("syntax", sc_syntax), ("hello", sc_hello), ("hunt_growth", sc_hunt
              ("thread_memory", sc_thread_memory), ("activity", sc_activity), ("poi_scan", sc_poi_scan),
              ("src_attrib", sc_src_attrib), ("collect", sc_collect), ("collect_ids", sc_collect_ids), ("collect_rules", sc_collect_rules), ("dev_isolation", sc_dev_isolation),
              ("indent", sc_indent), ("indent_plain", sc_indent_plain), ("indent_guard", sc_indent_guard),
-             ("format", sc_format), ("format_edge", sc_format_edge), ("format_growth", sc_format_growth), ("format_status", sc_format_status), ("race_theme", sc_race_theme), ("settings_tabs", sc_settings_tabs), ("race_faction", sc_race_faction), ("font", sc_font), ("persona", sc_persona), ("persona_tab", sc_persona_tab), ("msg_id", sc_msg_id), ("scale_step", sc_scale_step), ("logo", sc_logo), ("grip_close", sc_grip_close), ("license_tab", sc_license_tab), ("quest_picker", sc_quest_picker), ("input_link", sc_input_link), ("input_multiline", sc_input_multiline), ("input_shift_enter", sc_input_shift_enter), ("suggest", sc_suggest), ("ref_hint", sc_ref_hint), ("quest_tag", sc_quest_tag), ("info_guide", sc_info_guide), ("build_info", sc_build_info), ("locale_sweep", sc_locale_sweep), ("locale_keys", sc_locale_keys), ("locale_setting", sc_locale_setting), ("usage", sc_usage), ("sel", sc_sel), ("notify_sound", sc_notify_sound), ("answer_popup", sc_answer_popup), ("popup_size", sc_popup_size), ("notify_settings", sc_notify_settings), ("badge", sc_badge), ("badge_dual", sc_badge_dual), ("onboard", sc_onboard), ("vendor_icon", sc_vendor_icon)]
+             ("format", sc_format), ("format_edge", sc_format_edge), ("format_growth", sc_format_growth), ("format_status", sc_format_status), ("race_theme", sc_race_theme), ("settings_tabs", sc_settings_tabs), ("race_faction", sc_race_faction), ("font", sc_font), ("persona", sc_persona), ("persona_tab", sc_persona_tab), ("msg_id", sc_msg_id), ("scale_step", sc_scale_step), ("logo", sc_logo), ("grip_close", sc_grip_close), ("license_tab", sc_license_tab), ("quest_picker", sc_quest_picker), ("input_link", sc_input_link), ("input_multiline", sc_input_multiline), ("input_shift_enter", sc_input_shift_enter), ("suggest", sc_suggest), ("ref_hint", sc_ref_hint), ("quest_tag", sc_quest_tag), ("info_guide", sc_info_guide), ("build_info", sc_build_info), ("locale_sweep", sc_locale_sweep), ("locale_keys", sc_locale_keys), ("locale_ko_invariant", sc_locale_ko_invariant), ("btn_fit", sc_btn_fit), ("locale_setting", sc_locale_setting), ("usage", sc_usage), ("sel", sc_sel), ("notify_sound", sc_notify_sound), ("answer_popup", sc_answer_popup), ("popup_size", sc_popup_size), ("notify_settings", sc_notify_settings), ("badge", sc_badge), ("badge_dual", sc_badge_dual), ("onboard", sc_onboard), ("vendor_icon", sc_vendor_icon)]
 
 
 def ensure_names():
