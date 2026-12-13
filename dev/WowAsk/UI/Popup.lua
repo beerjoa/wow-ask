@@ -335,7 +335,8 @@ local function buildTitleBar(f)
     if type(A.BadgeSeenMsg) == "function" then A.BadgeSeenMsg(msg) end   -- 사용자가 닫았다: 팝업이 보인 그 답은 확인 (Core/Notify.lua)
   end)
   -- 제목 줄 버튼은 투명 모드에서도 마우스가 켜져 있어 같은 버튼으로 해제한다
-  P.ghostBtn = makeButton(bar, A.GName("PopupGhostButton"), L("투명 모드"), 84, 22, "popup", 21)
+  local ghostW = K.ghostBtnW()
+  P.ghostBtn = makeButton(bar, A.GName("PopupGhostButton"), L("투명 모드"), ghostW, 22, "popup", 21)
   call(P.ghostBtn, "SetPoint", "TOPRIGHT", f, "TOPRIGHT", -30, -4)
   call(P.ghostBtn, "SetScript", "OnClick", function() A.PopupToggleGhost() end)
   call(P.ghostBtn, "SetScript", "OnEnter", function(self)
@@ -357,7 +358,7 @@ end
 -- 제목 줄 배율 버튼(`100%`): 누를 때마다 단계 표를 돈다. 투명 모드에서도 제목 줄이라 쓸 수 있다.
 local function buildScaleButton(f)
   P.scaleBtn = makeButton(P.titleBar, A.GName("PopupScaleButton"), A.PopupScalePct() .. "%", 48, 22, "popup", 21)
-  call(P.scaleBtn, "SetPoint", "TOPRIGHT", f, "TOPRIGHT", -118, -4)
+  call(P.scaleBtn, "SetPoint", "TOPRIGHT", f, "TOPRIGHT", -(30 + K.ghostBtnW() + 4), -4)
   call(P.scaleBtn, "SetScript", "OnClick", function() A.PopupCycleScale() end)
   call(P.scaleBtn, "SetScript", "OnEnter", function(self)
     local tt = A.G("GameTooltip")

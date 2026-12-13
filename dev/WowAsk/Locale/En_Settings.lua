@@ -32,7 +32,6 @@ E["와우 클라이언트 로케일을 따릅니다. 한국어 클라이언트�
 E["화면 문구 언어를 고정합니다. 다시 불러온 뒤 적용됩니다."] = "Fixes the interface language. Applies after a UI reload."
 E["지금 다시 불러오기"] = "Reload UI now"
 E["언어 변경"] = "Language change"
-E["다시 불러오면 적용됩니다."] = "Reload the UI to apply."
 E["전투 중에는 리로드할 수 없습니다"] = "Can't reload during combat"
 E["질문을 조회 중입니다. 끝난 뒤에 다시 불러오세요."] = "A question is in progress. Reload after it finishes."
 E["ReloadUI 를 쓸 수 없습니다. /reload 를 입력하세요"] = "ReloadUI is unavailable. Type /reload"
@@ -53,7 +52,7 @@ E["연결 확인"] = "Check connection"
 E["서비스에 확인 신호를 한 번 보내 응답이 오는지 봅니다. 게임 상태는 바뀌지 않습니다."] = "Sends the service one check signal to see whether it responds. Nothing in the game changes."
 E["설치 방법"] = "How to install"
 E["설치와 제거 방법은 와스크 웹 페이지에 있습니다. 누르면 주소가 선택된 채 나타나니 Ctrl+C 로 복사해 브라우저에서 여세요."] = "Install and uninstall instructions are on the Wask web page. Click to show the address selected, copy it with Ctrl+C and open it in a browser."
-E["누르면 설치 안내 페이지 주소가 나타납니다."] = "Click to show the install guide address."
+E["누르면 설치 안내 페이지 주소가 나타납니다."] = "Shows the install guide address."
 
 -- 탭 안내문
 E["페르소나 설정은 준비 중입니다"] = "Persona settings are coming soon"

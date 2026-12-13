@@ -508,8 +508,13 @@ def level_bracket(level: int) -> tuple[int, int]:
     return lo, lo + 4 if lo > 1 else 4
 
 
+def query_lang(q: dict) -> str:
+    """질문의 답 언어. 데이터 언어 locale 이 koKR 이거나 비어 있으면(옛 애드온) ko, 그 밖이면 en."""
+    return "ko" if (q.get("locale") or "koKR") == "koKR" else "en"
+
+
 def cache_key(q: dict) -> str:
-    """프리셋은 레벨 구간+지역 단위, 자유 질문은 정규화한 질문 해시+레벨 구간+지역 단위."""
+    """프리셋은 레벨 구간+지역 단위, 자유 질문은 정규화한 질문 해시+레벨 구간+지역 단위. ko 는 키가 그대로고, en 만 `|lang=en` 이 붙는다."""
     lo, hi = level_bracket(q["level"])
     zone = (q.get("meta") or {}).get("zone", "")
     base = f"{q['intent']}|{q['faction']}|{q['race']}|{q['class']}|{lo}-{hi}|{zone}"
@@ -529,6 +534,8 @@ def cache_key(q: dict) -> str:
         import hashlib
         h = hashlib.sha1(re.sub(r"\s+", " ", q["text"]).lower().encode("utf-8")).hexdigest()[:12]
         base += f"|{h}"
+    if query_lang(q) != "ko":
+        base += "|lang=" + query_lang(q)
     return base
 
 

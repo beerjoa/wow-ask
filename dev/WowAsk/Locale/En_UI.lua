@@ -217,7 +217,6 @@ E["지금은 고를 수 없습니다"] = "Can't choose right now"
 -- 시작 안내 (Core/Onboard.lua, UI/OnboardDialog.lua)
 E["와스크 서비스 연결 안 됨"] = "Wask service not connected"
 E["서비스와 연결되어 있지 않습니다. 서비스를 설치하거나 서비스를 실행하셔야 합니다."] = "Not connected to the service. You need to install the service or start it."
-E["이 애드온은 dev 변형이라 dev 서비스와만 짝입니다. 정식 서비스만 켜져 있으면 연결되지 않습니다."] = "This is the dev variant of the addon, so it only pairs with the dev service. It does not connect if only the regular service is running."
 E["아직 설치 전이라면 아래 주소의 설치 안내를 따라 설치해 주세요."] = "If you haven't installed it yet, follow the install guide at the address below."
 E["이미 설치하셨다면 바탕화면의 '와스크' 아이콘을 더블클릭하거나, cmd 또는 PowerShell 에서 다음 명령을 실행해 주세요: wask app"] = "If it's already installed, double-click the 'Wask' icon on your desktop, or run this command in cmd or PowerShell: wask app"
 E["이미 설치하셨다면 바탕화면의 '와스크.command' 를 더블클릭하거나, 터미널에서 다음 명령을 실행해 주세요: wask app"] = "If it's already installed, double-click 'Wask.command' on your desktop, or run this command in a terminal: wask app"

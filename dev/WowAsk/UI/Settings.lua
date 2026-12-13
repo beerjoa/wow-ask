@@ -163,6 +163,8 @@ A.SettingsBasicSections[#A.SettingsBasicSections + 1] = { id = "font", build = b
 ---------------------------------------------------------------------------
 local LANG_CHOICES = { { id = "auto" }, { id = "ko" }, { id = "en" } }   -- 언어 이름은 그 언어로 쓴다(A.LANG_NAME)
 local LANG_X0, LANG_AUTO_W, LANG_BTN_W, LANG_RELOAD_W = 84, 130, 76, 140   -- 한 줄 배치: 12 + 제목 72 -> 버튼들(84~) -> 다시 불러오기. 맨 오른쪽 끝 84 + 130 + 76 x 2 + 4 x 3 + 140 = 518 <= 창 폭 540 - 12
+-- 영어 폭: `[Auto (WoW locale)]` 가 130 에 안 들어가 자동 버튼을 넓히고 다시 불러오기 버튼을 줄여 같은 줄에 둔다. 84 + 150 + 76 x 2 + 4 x 3 + 110 = 508 <= 528
+local LANG_AUTO_W_EN, LANG_RELOAD_W_EN = 150, 110
 
 function A.LangChoiceLabel(id)
   if id == "auto" then return L("자동(와우 로케일)") end
@@ -205,7 +207,7 @@ local function buildLang(body, y)
   U.langBtns = {}
   local x = LANG_X0
   for _, ch in ipairs(LANG_CHOICES) do
-    local w = ch.id == "auto" and LANG_AUTO_W or LANG_BTN_W
+    local w = ch.id == "auto" and K.langW(LANG_AUTO_W, LANG_AUTO_W_EN) or LANG_BTN_W
     local b = makeButton(body, A.GName("Lang_") .. ch.id, A.LangChoiceLabel(ch.id), w, 24)
     call(b, "SetPoint", "TOPLEFT", body, "TOPLEFT", x, -y)
     x = x + w + 4
@@ -221,7 +223,7 @@ local function buildLang(body, y)
     call(b, "SetScript", "OnLeave", function() call(A.G("GameTooltip"), "Hide") end)
     U.langBtns[ch.id] = b
   end
-  U.langReload = makeButton(body, A.GName("LangReload"), L("지금 다시 불러오기"), LANG_RELOAD_W, 24)
+  U.langReload = makeButton(body, A.GName("LangReload"), L("지금 다시 불러오기"), K.langW(LANG_RELOAD_W, LANG_RELOAD_W_EN), 24)
   call(U.langReload, "SetPoint", "TOPLEFT", body, "TOPLEFT", x, -y)
   call(U.langReload, "SetScript", "OnClick", function() A.ReloadForLang() end)
   show(U.langReload, false)
@@ -244,6 +246,7 @@ A.SettingsBasicSections[#A.SettingsBasicSections + 1] = { id = "lang", build = b
 -- 경로(설치 폴더, DB 파일)는 보이지 않는다: Windows 사용자 이름이 들어갈 수 있다(계약 42절).
 -- 게임 안에서는 링크를 열거나 클립보드에 쓸 수 없으므로, 버튼을 누르면 주소가 읽기 전용 입력칸에 선택된 채 나타나 Ctrl+C 로 복사한다.
 local SVC_BTN_W, SVC_EDIT_MAX = 96, 200
+local SVC_GUIDE_W_EN, SVC_CHECK_W_EN = 110, 134   -- 영어 폭: `How to install`, `Check connection` 이 96 에 안 들어간다
 local SVC_STATUS = {
   connected = { "ok", N("연결됨. 마지막 응답: %s.") },
   down = { "warn", N("연결 안 됨. 서비스가 응답하지 않았습니다. 서비스를 켜고 '연결 확인' 버튼을 눌러 보세요.") },
@@ -306,7 +309,8 @@ local function buildService(body, y)
   call(U.svcStatus, "SetWidth", PW - 24)
   call(U.svcStatus, "SetWordWrap", true)
   local by = y + 56 + (A.VARIANT == "dev" and 26 or 0)   -- dev 는 연결 안 됨 문구가 한 줄 더 길다(정식 짝 서비스 안내)
-  U.svcBtn = makeButton(body, A.GName("InstallGuide"), L("설치 방법"), SVC_BTN_W, 24)
+  local guideW, checkW = K.langW(SVC_BTN_W, SVC_GUIDE_W_EN), K.langW(SVC_BTN_W, SVC_CHECK_W_EN)
+  U.svcBtn = makeButton(body, A.GName("InstallGuide"), L("설치 방법"), guideW, 24)
   call(U.svcBtn, "SetPoint", "TOPLEFT", body, "TOPLEFT", 12, -by)
   call(U.svcBtn, "SetScript", "OnClick", function() A.ShowInstallUrl() end)
   call(U.svcBtn, "SetScript", "OnEnter", function(self)
@@ -318,8 +322,8 @@ local function buildService(body, y)
     end
   end)
   call(U.svcBtn, "SetScript", "OnLeave", function() call(A.G("GameTooltip"), "Hide") end)
-  U.svcCheck = makeButton(body, A.GName("ServiceCheck"), L("연결 확인"), SVC_BTN_W, 24)
-  call(U.svcCheck, "SetPoint", "TOPLEFT", body, "TOPLEFT", 12 + SVC_BTN_W + 6, -by)
+  U.svcCheck = makeButton(body, A.GName("ServiceCheck"), L("연결 확인"), checkW, 24)
+  call(U.svcCheck, "SetPoint", "TOPLEFT", body, "TOPLEFT", 12 + guideW + 6, -by)
   call(U.svcCheck, "SetScript", "OnClick", function() A.ServiceCheckNow() end)
   call(U.svcCheck, "SetScript", "OnEnter", function(self)
     local g = A.G("GameTooltip")
@@ -330,7 +334,7 @@ local function buildService(body, y)
     end
   end)
   call(U.svcCheck, "SetScript", "OnLeave", function() call(A.G("GameTooltip"), "Hide") end)
-  local ex = 12 + SVC_BTN_W + 6 + SVC_BTN_W + 10
+  local ex = 12 + guideW + 6 + checkW + 10
   U.svcHint = makeText(body, FONT_SMALL, "dim")
   call(U.svcHint, "SetPoint", "TOPLEFT", body, "TOPLEFT", ex, -(by + 6))
   call(U.svcHint, "SetWidth", PW - ex - 12)
