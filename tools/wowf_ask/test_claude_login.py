@@ -96,7 +96,10 @@ class WebLoginTest(unittest.TestCase):
         self.assertEqual(seen["cmd"], ["claude", "auth", "login", "--claudeai"])
         self.assertIs(seen["stdin"], subprocess.DEVNULL)
         self.assertIs(seen["stderr"], subprocess.STDOUT)
-        self.assertTrue(seen["creationflags"] & jobobj.CREATE_NO_WINDOW)
+        if os.name == "nt":
+            self.assertTrue(seen["creationflags"] & jobobj.CREATE_NO_WINDOW)
+        else:
+            self.assertNotIn("creationflags", seen)
         self.assertIs(seen["popen_cls"], subprocess.Popen)                      # 잡 오브젝트 없음
         rec = json.loads((Path(self.tmp) / "login_record.json.login").read_text(encoding="utf-8"))
         self.assertTrue(rec["stdin_empty"])
@@ -347,6 +350,7 @@ class RuntimeTest(unittest.TestCase):
         auth.status = lambda: RouteStatus("logged_out", checked_at=time.time())    # 서비스 시작 때의 확인이 남긴 캐시
         rt.check("claude.cli")
         self.assertEqual(rt.status.get("claude.cli").state, "logged_out")
+        self.assertFalse(self.card(rt)["selectable"])
         auth.status = auth_status
         out = rt.login("claude.cli")
         self.assertEqual((out["kind"], out["url"]), ("browser", URL))
@@ -357,6 +361,7 @@ class RuntimeTest(unittest.TestCase):
         self.assertEqual(self.wait(rt, out["login_id"]), "succeeded")
         card = self.card(rt)
         self.assertEqual(card["status"]["state"], "logged_in")
+        self.assertTrue(card["selectable"])
         self.assertFalse(card["login"]["in_progress"])
         with self.assertRaises(ConnectError) as cm:
             rt.login_state("claude.cli", "nope")

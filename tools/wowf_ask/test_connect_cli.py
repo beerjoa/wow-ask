@@ -337,7 +337,10 @@ class LoginLogoutTest(unittest.TestCase):
         self.assertEqual(seen["cmd"], ["claude", "auth", "login", "--claudeai"])
         self.assertIs(seen["stdin"], subprocess.DEVNULL)
         self.assertIs(seen["popen_cls"], subprocess.Popen)                  # 잡 오브젝트 없음
-        self.assertTrue(seen["creationflags"] & jobobj.CREATE_NO_WINDOW)
+        if os.name == "nt":
+            self.assertTrue(seen["creationflags"] & jobobj.CREATE_NO_WINDOW)
+        else:
+            self.assertNotIn("creationflags", seen)
         self.assertTrue(a.in_progress())
 
     def test_logout_runs_the_short_command_directly(self):
@@ -527,7 +530,10 @@ class SpawnTest(unittest.TestCase):
         pr = sp.probe(loc.find(), ("auth", "status"))
         self.assertEqual((pr.returncode, pr.error, pr.stdout), (None, "OSError", ""))
         kw = seen[0]
-        self.assertEqual(kw["creationflags"], jobobj.CREATE_NO_WINDOW)
+        if os.name == "nt":
+            self.assertEqual(kw["creationflags"], jobobj.CREATE_NO_WINDOW)
+        else:
+            self.assertNotIn("creationflags", kw)
         self.assertEqual(kw["stdin"], subprocess.DEVNULL)
         self.assertEqual(kw["env"], {"PATH": "p", "DISABLE_AUTOUPDATER": "1"})
 
