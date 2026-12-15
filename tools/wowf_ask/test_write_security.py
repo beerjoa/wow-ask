@@ -6,6 +6,7 @@
 """
 import os as _os_agy
 _os_agy.environ.setdefault("WASK_ENABLE_AGY", "1")   # agy 경로는 기본 꺼짐(routes.OPT_IN). 시험은 켠 상태에서 돈다
+import contextlib
 import http.client
 import json
 import os
@@ -1066,8 +1067,21 @@ class DeepJsonAndUnreadableFile(unittest.TestCase):
     def test_deeply_nested_request_body_is_400_bad_json_and_audited(self):
         e = Env()
         try:
-            deep = ("[" * 8000 + "]" * 8000).encode()
-            r, out = e.write("PUT", "/api/settings", deep)
+            deep = ("[" * 8000 + "]" * 8000).encode()       # 본문 상한(16KiB)에 맞는 가장 깊은 모양
+            try:
+                json.loads(deep.decode())
+                overflows = False
+            except RecursionError:
+                overflows = True
+            real_loads = json.loads
+
+            def loads(s, *a, **k):          # 이 인터프리터가 8000 겹을 그냥 읽으면(맥의 Python 3.12 는 한도가 더 크다) 같은 RecursionError 를 흉내 낸다
+                if isinstance(s, str) and s.startswith("[" * 100):
+                    raise RecursionError("maximum recursion depth exceeded while decoding a JSON array")
+                return real_loads(s, *a, **k)
+            sim = contextlib.nullcontext() if overflows else mock.patch.object(json, "loads", loads)
+            with sim:
+                r, out = e.write("PUT", "/api/settings", deep)
             self.assertEqual((r.status, json.loads(out)["error"]), (400, "bad json"))
             self.assertEqual([(x["action"], x["result"]) for x in e.audit_rows()], [("settings_put", "bad_json")])
             self.assertEqual(e.settings_rev, 0)

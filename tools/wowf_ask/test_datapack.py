@@ -405,15 +405,17 @@ class CliTest(TmpCase):
     def test_doctor_before_and_after_install(self):
         self.need_game_off()
         res = make_resource(self.root)
+        (res / "addon" / "WowAsk").mkdir(parents=True)                         # 원본 폴더가 없으면 Windows 는 연결 만들기가 멈추고, 맥·리눅스는 끊긴 링크를 만들어 doctor 가 실패(1)한다
         code, c = self.doctor(res)
         self.assertEqual(code, 0)                                              # 아직 풀지 않음은 경고(고치는 명령을 보인다)
         self.assertEqual((c["로컬 DB"]["state"], c["로컬 DB"]["fix"]), ("warn", "wask install"))
         self.assertEqual(c["데이터 팩"]["state"], "ok")
         self.assertEqual(c["게임 API 사전"]["state"], "warn")                   # 이 가짜 읽기 자원에는 사전이 없다(없음은 경고)
-        run_cli(self.install_args(res, "--yes"))
+        r = run_cli(self.install_args(res, "--yes"))
+        self.assertEqual(r.returncode, 0, text(r.stdout) + text(r.stderr))
         code, c = self.doctor(res)
         self.assertEqual(code, 0)
-        self.assertEqual((c["로컬 DB"]["state"], c["슬롯"]["state"]), ("ok", "ok"))
+        self.assertEqual((c["로컬 DB"]["state"], c["슬롯"]["state"], c["애드온 연결"]["state"]), ("ok", "ok", "ok"))
 
     def test_doctor_fails_on_corruption_and_schema(self):
         self.need_game_off()

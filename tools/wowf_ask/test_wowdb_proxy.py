@@ -138,13 +138,13 @@ class ProxyUnit(unittest.TestCase):
 
     def test_failures_become_iserror(self):
         for mode, want in (("http500", "HTTP 500"), ("badjson", "잘못된 JSON"), ("rpcerr", "bad args"),
-                           ("slow", "시간 초과")):
+                           ("slow", "시간 초과|TimeoutError")):      # urllib 소켓 한도와 전체 한도(둘 다 1초) 중 먼저 걸리는 쪽의 문구: 맥은 소켓 쪽이 먼저 걸리는 때가 있다
             with self.subTest(mode=mode):
                 self.remote.mode = mode
                 t0 = time.monotonic()
                 res = self.srv.call_tool("search", {"query": "x"})
                 self.assertTrue(res["isError"])
-                self.assertIn(want, res["content"][0]["text"])
+                self.assertRegex(res["content"][0]["text"], want)
                 self.assertLess(time.monotonic() - t0, 1.8)   # 전체 한도(1초)에서 끊는다
 
     def test_connection_refused(self):

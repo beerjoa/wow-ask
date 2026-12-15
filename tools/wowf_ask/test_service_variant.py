@@ -1244,6 +1244,7 @@ class ServiceInfoTest(unittest.TestCase):
         self.assertTrue(service_info.info_path(self.paths).is_file())
         self.assertIsNone(service_info.read(self.paths))
         # 새 서비스가 락을 쥐었지만 아직 쓰기 전이면 이전 실행의 파일은 무효(started 가 다르다)
+        time.sleep(0.02)        # started 는 밀리초 단위다. 시계가 촘촘한 OS(맥)에서는 바로 이어 잡으면 같은 밀리초가 나온다(실제 재시작은 프로세스가 새로 떠야 하므로 그럴 수 없다)
         with si.InstanceLock(self.paths.lock, "WowAskService-dev", "dev") as lock2:
             self.assertNotEqual(lock2.started, json.loads(service_info.info_path(self.paths).read_text(encoding="utf-8"))["started"])
             self.assertIsNone(service_info.read(self.paths))

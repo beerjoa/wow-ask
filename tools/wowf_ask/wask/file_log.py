@@ -24,14 +24,20 @@ from wask.secret_mask import MASK, MASK_INPUT_MAX, mask_secrets  # noqa: F401  �
 MAX_BYTES = 1_000_000          # 이 크기를 넘은 로그는 열 때 `<이름>.1` 로 넘기고 새로 시작한다(한 세대만 둔다)
 
 
+_rotate_lock = threading.Lock()
+
+
 def rotate(path: Path, max_bytes: int = MAX_BYTES) -> None:
     """`path` 가 `max_bytes` 보다 크면 `<이름>.1` 로 바꾼다(이전 세대는 덮어쓴다). 실패해도 조용히 넘어간다(로그가 시작을 막지 않는다).
-    다른 프로세스가 그 파일을 열어 두었으면(삭제 공유를 주지 않으므로 이름 바꾸기가 거부된다) 건너뛴다: 쓰는 중인 파일을 `.1` 로 빼앗지 않는다."""
-    try:
-        if path.is_file() and path.stat().st_size > max_bytes:
-            os.replace(path, path.with_name(path.name + ".1"))
-    except OSError:
-        pass
+    다른 프로세스가 그 파일을 열어 두었으면(삭제 공유를 주지 않으므로 이름 바꾸기가 거부된다) 건너뛴다: 쓰는 중인 파일을 `.1` 로 빼앗지 않는다.
+    열린 파일의 이름 바꾸기를 막는 것은 Windows 뿐이라, 맥·리눅스에서 같은 프로세스의 스레드들이 동시에 열 때는 크기 확인과 이름 바꾸기를 락 하나로 묶는다
+    (그렇지 않으면 먼저 순환한 스레드가 새로 만든 작은 파일을 뒤 스레드가 다시 `.1` 로 보내 이전 세대를 덮는다)."""
+    with _rotate_lock:
+        try:
+            if path.is_file() and path.stat().st_size > max_bytes:
+                os.replace(path, path.with_name(path.name + ".1"))
+        except OSError:
+            pass
 
 
 def _open_append_only(path: Path):

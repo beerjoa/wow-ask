@@ -276,7 +276,10 @@ class HarnessSignal(unittest.TestCase):
             elif isinstance(o, dict):
                 for v in o.values():
                     walk(v)
+        site = root / "tools" / "site"          # 랜딩 화면 문구(i18n): 사람이 읽는 설명문이라 질문으로 하네스에 들어가지 않는다. 화면 설명의 "보이지 않는다"가 부재 표현과 겹친다
         for f in glob.glob(str(root / "tools" / "**" / "*.json"), recursive=True) + glob.glob(str(root / "docs" / "results" / "**" / "*.json"), recursive=True):
+            if site in Path(f).parents:
+                continue
             try:
                 walk(json.loads(Path(f).read_text(encoding="utf-8")))
             except (OSError, ValueError):
