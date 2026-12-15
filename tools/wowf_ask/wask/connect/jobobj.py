@@ -6,10 +6,14 @@
   호출자는 `taskkill /T /F` 로 내려간다(`kill_tree`).
 - 한계: `subprocess.Popen` 이 돌려준 뒤에 job 에 넣으므로 그 사이(수 ms)에 자식이 만든 프로세스는 job 밖에 남을 수 있다. 시작 직후 곧바로
   자식을 만드는 프로그램이 아니면(claude 는 MCP 서버를 시작 뒤에 띄운다) 문제가 없다 [미검증: 실제 claude].
-- Windows 가 아니면 `Job.create()` 가 None 이다(호출자는 job 없이 동작한다).
+- Windows 가 아니면 `Job.create()` 가 None 이다. 그 대신 `JobPopen` 이 자식을 새 세션(`start_new_session`)의 우두머리로 만들고, `kill()` 이
+  그 프로세스 그룹 전체에 SIGKILL 을 보낸다(`os.killpg`). 손자도 같은 그룹이라 함께 끝난다. 한계: 손자가 스스로 새 세션·그룹을 만들면 못 끝낸다.
+  자식이 먼저 끝난 뒤 남은 손자는 Windows 의 job 닫힘(KILL_ON_JOB_CLOSE)과 달리 정리하지 않는다 [미검증: 실제 macOS].
 """
 from __future__ import annotations
 
+import os
+import signal
 import subprocess
 import sys
 
@@ -84,8 +88,32 @@ def _load_win() -> None:
     _BASIC_ACCOUNTING = _BASIC_ACCOUNTING_CLS
 
 
+def _pid_alive_posix(pid: int) -> bool:
+    """POSIX: 신호 0 으로 존재를 보고, 좀비(끝났지만 부모가 아직 거두지 않음)는 끝난 것으로 본다(`ps -o stat=` 이 Z 로 시작)."""
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+    try:
+        out = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True, timeout=5).stdout.strip()
+    except Exception:
+        return True
+    return bool(out) and not out.startswith("Z")
+
+
+def pid_running(pid: int) -> bool:
+    """`pid_alive` 의 모든 OS 판. Windows 는 `pid_alive` 그대로, 그 밖의 OS 는 신호 0 과 좀비 확인. 시험과 점검용."""
+    if IS_WINDOWS:
+        return pid_alive(pid)
+    return isinstance(pid, int) and pid > 0 and _pid_alive_posix(pid)
+
+
 def pid_alive(pid: int) -> bool:
-    """프로세스가 아직 실행 중인가(Windows). 시험과 점검용. 열 수 없으면(이미 끝났거나 권한 없음) False."""
+    """프로세스가 아직 실행 중인가(Windows). 시험과 점검용. 열 수 없으면(이미 끝났거나 권한 없음) False. 다른 OS 는 늘 False(`pid_running` 참고)."""
     if not IS_WINDOWS or not isinstance(pid, int) or pid <= 0:
         return False
     _load_win()
@@ -178,7 +206,11 @@ class JobPopen(subprocess.Popen):
 
     def __init__(self, *args, **kwargs):
         self._job = None
+        self._group = False       # POSIX: 이 프로세스가 새 세션의 우두머리(그룹 id == pid)라 `kill()` 이 그룹 전체를 끝낼 수 있다
+        if not IS_WINDOWS:
+            kwargs.setdefault("start_new_session", True)
         super().__init__(*args, **kwargs)
+        self._group = (not IS_WINDOWS) and bool(kwargs.get("start_new_session"))
         job = Job.create()
         if job is not None:
             if job.assign(self.pid):
@@ -206,12 +238,22 @@ class JobPopen(subprocess.Popen):
         self._release_job()
         return rc
 
+    def _kill_group(self) -> None:
+        """POSIX: 새 세션으로 띄운 프로세스의 그룹 전체(손자 포함)에 SIGKILL. 그룹이 이미 없으면 무시한다."""
+        if not self._group or not isinstance(self.pid, int) or self.pid <= 0:
+            return
+        try:
+            os.killpg(self.pid, signal.SIGKILL)
+        except OSError:
+            pass
+
     def kill(self) -> None:
         if self.poll() is not None:     # 이미 끝났다: pid 가 다른 프로세스로 재사용됐을 수 있어 건드리지 않는다
             return
         job = self._job
         if job is None or not job.terminate():
             taskkill_tree(getattr(self, "pid", None))
+        self._kill_group()
         try:
             super().kill()
         except Exception:

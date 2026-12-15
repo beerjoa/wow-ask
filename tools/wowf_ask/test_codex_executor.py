@@ -732,12 +732,18 @@ class CancelTest(unittest.TestCase):
         try:
             self.assertFalse(th.is_alive(), "손자가 파이프를 잡고 있어 실행기가 끝나지 않았다")
             self.assertEqual(out["res"].end, "cancelled")
-            self.assertTrue(self.wait_for(lambda: not jobobj.pid_alive(pids["grandchild"]), 10), "손자 프로세스가 남았다")
-            self.assertFalse(jobobj.pid_alive(pids["child"]))
+            self.assertTrue(self.wait_for(lambda: not jobobj.pid_running(pids["grandchild"]), 10), "손자 프로세스가 남았다")
+            self.assertFalse(jobobj.pid_running(pids["child"]))
         finally:
             for pid in pids.values():
-                if jobobj.pid_alive(pid):
-                    subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=jobobj.CREATE_NO_WINDOW)
+                if jobobj.pid_running(pid):
+                    if os.name == "nt":
+                        subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=jobobj.CREATE_NO_WINDOW)
+                    else:
+                        try:
+                            os.kill(pid, 9)
+                        except OSError:
+                            pass
 
     def test_proc_holder_kill_ends_the_run(self):
         rig = Rig(self, "hang_after_start")
@@ -790,7 +796,10 @@ class CleanupOnExceptionTest(unittest.TestCase):
             rig.executor.popen = rig.spawner.popen
             rig.run()
         self.assertIs(seen["stdin"], subprocess.PIPE)           # 프롬프트 전달 전용(그 뒤 바로 닫는다)
-        self.assertTrue(seen["creationflags"] & 0x08000000)
+        if sys.platform == "win32":
+            self.assertTrue(seen["creationflags"] & 0x08000000)
+        else:
+            self.assertNotIn("creationflags", seen)               # 창 개념이 없고 Popen 이 받지도 않는다(ValueError)
 
 
 class ForRuntimeTest(unittest.TestCase):

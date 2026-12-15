@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wask.claude_runner as cr
 import wask.qhistory as qhistory
 import wask.service as service
+from wask.connect import jobobj
 
 Q = cr.validate_query({"intent": "ask", "race": "Human", "faction": "Alliance", "class": "MAGE", "level": 25,
                        "text": "아우버다인에 가면 뭐해?"})
@@ -103,7 +104,10 @@ class StubCase(unittest.TestCase):
         outer = self
 
         def make(cmd, **kw):
-            p = subprocess.Popen([sys.executable, str(outer.stub), json.dumps(args)], **kw)
+            # 실제 경로는 생성 래퍼가 주는 JobPopen 이다. Windows 는 taskkill /T 로 트리를 끝내서 일반 Popen 으로도 같고,
+            # 그 밖의 OS 는 JobPopen 이 새 세션으로 띄워 kill_tree 가 그룹 전체를 끝낼 수 있다.
+            cls = subprocess.Popen if sys.platform == "win32" else jobobj.JobPopen
+            p = cls([sys.executable, str(outer.stub), json.dumps(args)], **kw)
             outer.procs.append(p)
             return p
         return make

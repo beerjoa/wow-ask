@@ -122,8 +122,12 @@ class RunnerConfigTest(unittest.TestCase):
 
             def __init__(self, *a, **k):
                 self.stdout = self
+                self.read_once = False
 
             def __iter__(self):
+                if self.read_once:          # 실제 파이프는 한 번 끝까지 읽으면 EOF 다. result 뒤 정리 스레드(`_reap`)가 다시 읽을 때 시계를 또 움직이면 시간 값이 스레드 순서에 따라 달라진다
+                    return
+                self.read_once = True
                 for ev, adv in evs:
                     clk.t += adv
                     yield json.dumps(ev) + "\n"

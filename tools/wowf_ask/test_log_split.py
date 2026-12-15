@@ -118,6 +118,7 @@ class ConcurrentAppendTest(TmpCase):
 
 
 class OpenFailureTest(TmpCase):
+    @unittest.skipUnless(WIN, "ctypes 로 여는 경로(`_open_append_only`)는 Windows 의 것이다: 그 밖의 OS 는 처음부터 내장 open 이다")
     def test_an_oserror_from_the_append_only_open_is_raised_not_swallowed_by_a_fallback(self):
         """`ctypes` 를 쓸 수 없을 때만 내장 open 으로 물러난다. 열기 자체의 오류(권한, 공유 위반)는 그대로 올라가 호출한 쪽이 처리한다(내장 open 으로 다시 시도하지 않는다)."""
         log = self.td / "a.log"
@@ -127,6 +128,15 @@ class OpenFailureTest(TmpCase):
             with self.assertRaises(PermissionError):
                 file_log.open_log(log)
         fallback.assert_not_called()
+
+    @unittest.skipIf(WIN, "Windows 가 아닌 OS 는 `_open_append_only` 를 거치지 않고 내장 open 으로 연다")
+    def test_outside_windows_the_builtin_open_is_used_and_its_oserror_is_raised(self):
+        log = self.td / "a.log"
+        append_only = mock.Mock(side_effect=AssertionError("Windows 전용 경로를 부르면 안 된다"))
+        with mock.patch.object(file_log, "_open_append_only", append_only), mock.patch("builtins.open", side_effect=PermissionError(13, "거부")):
+            with self.assertRaises(PermissionError):
+                file_log.open_log(log)
+        append_only.assert_not_called()
 
     @unittest.skipUnless(WIN, "ctypes 로 여는 경로는 Windows 의 것이다")
     def test_a_missing_ctypes_falls_back_to_the_builtin_open(self):

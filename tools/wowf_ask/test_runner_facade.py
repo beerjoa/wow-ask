@@ -8,7 +8,7 @@ import os
 import re
 import sys
 import unittest
-from pathlib import Path
+from pathlib import Path, PurePath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wask.claude_runner as cr
@@ -31,6 +31,8 @@ def surface() -> dict:
                 out[name] = "def " + re.sub(r" at 0x[0-9a-fA-F]+", "", str(inspect.signature(obj)))
             except (TypeError, ValueError):
                 out[name] = "def ?"
+        elif isinstance(obj, PurePath):
+            out[name] = "value:Path"            # WindowsPath·PosixPath 는 OS 마다 다르므로 같은 종류로 적는다
         else:
             out[name] = "value:" + type(obj).__name__
     return out

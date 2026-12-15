@@ -91,7 +91,7 @@
 "WIKI_TOOLS": "value:list",
 "WOWDB_DOWN_PROMPT": "value:str",
 "WOWDB_PROXY": "value:bool",
-"WOWDB_PROXY_SCRIPT": "value:WindowsPath",
+"WOWDB_PROXY_SCRIPT": "value:Path",
 "WOWDB_URL": "value:str",
 "XP_MAX": "value:int",
 "_B_CLOSE": "value:str",

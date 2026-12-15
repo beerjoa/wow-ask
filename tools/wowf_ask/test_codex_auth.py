@@ -217,6 +217,7 @@ class LocatorTest(unittest.TestCase):
         got = loc.find()
         self.assertEqual((got.argv, got.source, got.query_ok), ((want,), "known", True))
 
+    @unittest.skipUnless(os.name == "nt", "`.exe` 가 래퍼보다 먼저인 규칙은 래퍼(.cmd)를 질의에 못 쓰는 Windows 의 것이다(query_ok 가 다른 OS 에서는 늘 참)")
     def test_exe_in_a_known_dir_beats_a_wrapper_on_path(self):
         want = os.path.join("C:/l", "Programs", "OpenAI", "Codex", "bin", "codex.exe")
         loc = codex_auth.CodexLocator(environ=self.ENV, which=lambda n, path=None: "C:/a/npm/codex.cmd" if n == "codex" else None,
