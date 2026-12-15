@@ -22,6 +22,7 @@ from typing import Sequence
 
 from wask.connect import child_env, cli_locate, errors, jobobj, terminal
 from wask.connect.status import AuthContext
+from wask.host import host_for
 
 PROBE_TIMEOUT_S = 10.0
 PROBE_STDOUT_MAX = 64 * 1024
@@ -145,7 +146,7 @@ class ChildSpawner:
         env = child_env.build(self.environ, cli=self.cli).env
         try:
             p = self._popen_cls(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env,
-                                text=True, encoding="utf-8", errors="replace", creationflags=jobobj.CREATE_NO_WINDOW)
+                                text=True, encoding="utf-8", errors="replace", **host_for().popen_kwargs(jobobj.CREATE_NO_WINDOW))
         except OSError:
             return Probe(None, error="OSError")
         with p:
@@ -168,7 +169,7 @@ class ChildSpawner:
         env = child_env.build(self.environ, cli=self.cli).env
         try:
             return self._popen_cls([*located.argv, *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=env,
-                                   text=True, encoding="utf-8", errors="replace", creationflags=jobobj.CREATE_NO_WINDOW)
+                                   text=True, encoding="utf-8", errors="replace", **host_for().popen_kwargs(jobobj.CREATE_NO_WINDOW))
         except OSError:
             return None
 

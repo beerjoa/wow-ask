@@ -478,7 +478,10 @@ class WebLoginTest(unittest.TestCase):
             self.wait_state(a, out["login_id"], ("succeeded", "failed"))
         self.assertEqual(seen["cmd"], ["codex", "login"])
         self.assertIs(seen["stdin"], subprocess.DEVNULL)
-        self.assertTrue(seen["creationflags"] & jobobj.CREATE_NO_WINDOW)
+        if os.name == "nt":
+            self.assertTrue(seen["creationflags"] & jobobj.CREATE_NO_WINDOW)
+        else:
+            self.assertNotIn("creationflags", seen)
         self.assertIs(seen["popen_cls"], subprocess.Popen)
         rec = json.loads((Path(self.tmp) / "login_record.json").read_text(encoding="utf-8"))
         self.assertTrue(rec["stdin_empty"])

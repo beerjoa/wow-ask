@@ -1206,6 +1206,89 @@ class CliAppTest(TmpCase):
         self.assertEqual((got["forward"], got["serve_args"], got["wait_s"], got["backend"], got["no_window"]),
                          (["--data-dir", str(self.td / "d")], [], app.SERVICE_WAIT_S, "auto", True))
 
+    def test_only_mac_installed_prod_app_uses_saved_game_root_without_an_override(self):
+        from wask import addon_link
+
+        paths = wp.Paths.installed(self.td / "resources", self.td / "data")
+        game = self.td / "게임 폴더"
+        addons = game / "Interface" / "AddOns"
+        addons.mkdir(parents=True)
+        marker = addon_link.marker_path(paths)
+        addon_link.save_marker(marker, addons, {"WowAsk": paths.addon_dir}, "prod", "0.2.0")
+        recorded = marker.read_bytes()
+        saved = ["--game-root", str(game)]
+        explicit = ["--game-root", str(self.td / "explicit")]
+        for platform, layout, env, args, want in (
+            ("darwin", paths, "", [], saved),
+            ("darwin", paths, str(self.td / "env"), [], []),
+            ("darwin", paths, "", explicit, explicit),
+            ("darwin", paths, "", [f"--game-root={game}"], [f"--game-root={game}"]),
+            ("darwin", dataclasses.replace(paths, variant="dev"), "", [], []),
+            ("darwin", dataclasses.replace(paths, mode="dev"), "", [], []),
+            ("win32", paths, "", [], []),
+        ):
+            got = {}
+            with self.subTest(platform=platform, layout=layout.mode, variant=layout.variant, env=env, args=args), \
+                    mock.patch.object(cli.sys, "platform", platform), mock.patch.dict(os.environ, {wp.ENV_GAME_ROOT: env}), \
+                    mock.patch.object(cli, "_paths", return_value=layout), mock.patch.object(app, "run", lambda paths, **kw: got.update(kw) or 0):
+                self.assertEqual(cli.main(["app", "--no-window", "--", *args]), 0)
+                self.assertEqual(got["serve_args"], want)
+                self.assertEqual(marker.read_bytes(), recorded)
+
+        addons.rmdir()
+        for broken in (recorded, b"\xff", b"{", None):
+            if broken is None:
+                marker.unlink()
+            else:
+                marker.write_bytes(broken)
+            got = {}
+            with self.subTest(broken=broken), mock.patch.object(cli.sys, "platform", "darwin"), \
+                    mock.patch.dict(os.environ, {wp.ENV_GAME_ROOT: ""}), mock.patch.object(cli, "_paths", return_value=paths), \
+                    mock.patch.object(app, "run", lambda paths, **kw: got.update(kw) or 0):
+                self.assertEqual(cli.main(["app", "--no-window"]), 0)
+                self.assertEqual(got["serve_args"], [])
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS waskw and tray route")
+    def test_waskw_cold_start_passes_saved_game_root_to_service_and_window(self):
+        from wask import addon_link, tray_app
+
+        paths = wp.Paths.installed(self.td / "resources", self.td / "data")
+        game = self.td / "게임 폴더"
+        addons = game / "Interface" / "AddOns"
+        addons.mkdir(parents=True)
+        marker = addon_link.marker_path(paths)
+        addon_link.save_marker(marker, addons, {"WowAsk": paths.addon_dir}, "prod", "0.2.0")
+        recorded = marker.read_bytes()
+        commands = []
+        ready = {"pid": 4242, "service": "wask", "url": "http://127.0.0.1:18000/"}
+        real_ensure = app.ensure_service
+        real_spawn = app.spawn_service
+        real_deps = tray_app.Deps
+
+        def capture(argv, **kw):
+            commands.append(argv)
+            return mock.Mock(pid=4242)
+
+        def ensure(paths, forward, serve_args, **kw):
+            return real_ensure(paths, forward, serve_args, read=lambda _: ready if commands else None,
+                               held_by=lambda _: None, spawn=lambda *args: real_spawn(*args, popen=capture), **kw)
+
+        def deps(**kw):
+            tray = mock.Mock()
+            tray.run.side_effect = lambda on_ready: on_ready()
+            return real_deps(**kw, make_tray=lambda *args: tray, spawn=capture, read_service=lambda _: None)
+
+        with mock.patch.dict(os.environ, {wp.ENV_GAME_ROOT: " "}), \
+                mock.patch.object(cli, "_paths", return_value=paths), mock.patch.object(app, "ensure_service", ensure), \
+                mock.patch.object(tray_app, "Deps", deps), mock.patch.object(app_lock.AppLock, "acquire", return_value=mock.Mock()):
+            self.assertEqual(cli.main_gui([]), 0)
+
+        self.assertEqual(len(commands), 2)
+        self.assertEqual(commands[0][3:], ["-m", "wask", "serve", "--game-root", str(game)])
+        self.assertIn("--window-only", commands[1])
+        self.assertEqual(commands[1][-3:], ["--", "--game-root", str(game)])
+        self.assertEqual(marker.read_bytes(), recorded)
+
     def test_bad_variant_is_a_usage_error(self):
         with mock.patch.dict(os.environ, {"WASK_VARIANT": "zzz"}):
             with mock.patch("builtins.print"):

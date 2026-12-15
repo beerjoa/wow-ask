@@ -255,6 +255,18 @@ def cmd_app(a, *, gui: bool = False) -> int:
     rest = list(a.service_args)
     if rest[:1] == ["--"]:
         rest = rest[1:]
+    # macOS 바로가기는 게임 인자를 쓰지 않는다. 새 서비스를 시작할 때만 설치 때 확인한 경로를 기본값으로 넘긴다.
+    if (sys.platform == "darwin" and paths.mode == "installed" and paths.variant == wask_paths.PROD
+            and not os.environ.get(wask_paths.ENV_GAME_ROOT, "").strip()
+            and not any(s == "--game-root" or s.startswith("--game-root=") for s in rest)):
+        import wask.addon_link as addon_link
+
+        try:
+            marker = addon_link.load_marker(addon_link.marker_path(paths))
+            if marker and (root := addon_link.marker_game_root(marker)) and Path(root).is_absolute() and Path(marker["addons"]).is_dir():
+                rest[:0] = ["--game-root", root]
+        except (addon_link.LinkError, OSError, UnicodeError):
+            pass
     wait_s = a.wait if a.wait is not None else app.SERVICE_WAIT_S
     notify = app.show_error if gui else _notify_console
     if not (a.window_only or a.no_window):

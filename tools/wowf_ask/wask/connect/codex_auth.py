@@ -24,6 +24,7 @@ import subprocess
 from wask.connect import child_env, cli_locate, errors, jobobj, spawn, web_login
 from wask.connect.errors import ConnectError
 from wask.connect.status import RouteStatus
+from wask.host import host_for
 
 # 최소는 문서로 확인한 0.172(exec --json·--output-schema·--ignore-user-config 가 있다), 시험한 최고는 36b 가 적은 npm latest 0.174 `[미검증]`(36e A-B5-01).
 CODEX = cli_locate.CliSpec("codex", ("codex",), (0, 172, 0), (0, 174, 0))
@@ -86,7 +87,7 @@ class CodexSpawner(spawn.ChildSpawner):
         env = child_env.build(self.environ, cli=self.cli).env
         try:
             p = self._popen_cls(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env,
-                                text=True, encoding="utf-8", errors="replace", creationflags=jobobj.CREATE_NO_WINDOW)
+                                text=True, encoding="utf-8", errors="replace", **host_for().popen_kwargs(jobobj.CREATE_NO_WINDOW))
         except OSError:
             return spawn.Probe(None, error="OSError")
         with p:

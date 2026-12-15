@@ -1202,7 +1202,10 @@ class LoginTest(unittest.TestCase):
         self.assertIn("redirect_uri=https%3A%2F%2Fantigravity.google%2Foauth-callback", out["url"])
         self.assertEqual(seen["cmd"], ["agy", "acp", "--login"])
         self.assertIs(seen["stdin"], subprocess.PIPE)
-        self.assertTrue(seen["creationflags"] & jobobj.CREATE_NO_WINDOW)
+        if os.name == "nt":
+            self.assertTrue(seen["creationflags"] & jobobj.CREATE_NO_WINDOW)
+        else:
+            self.assertNotIn("creationflags", seen)
         self.assertIs(seen["popen_cls"], subprocess.Popen)
         self.assertEqual(rig.auth.login_state(out["login_id"]), {"state": "awaiting_code", "url": out["url"]})
         self.assertTrue(rig.auth.in_progress())
@@ -1640,7 +1643,10 @@ class AcpLoginTest(unittest.TestCase):
         self.assertIs(seen["stdout"], subprocess.PIPE)
         self.assertIs(seen["stderr"], subprocess.DEVNULL)                   # stdout 은 JSON-RPC 만(stderr 를 섞지 않는다)
         self.assertNotIn("text", seen)                                      # 바이너리 파이프
-        self.assertTrue(seen["creationflags"] & jobobj.CREATE_NO_WINDOW)
+        if os.name == "nt":
+            self.assertTrue(seen["creationflags"] & jobobj.CREATE_NO_WINDOW)
+        else:
+            self.assertNotIn("creationflags", seen)
         self.assertIs(seen["popen_cls"], subprocess.Popen)                  # 잡 오브젝트 없음(성공 때 브라우저를 닫지 않는다)
         self.assertTrue(wait_for(lambda: self.acp_rows(rig) == ["initialize", "authenticate"]))
         self.assertEqual(rig.auth.login_state(out["login_id"]), {"state": "awaiting_browser"})

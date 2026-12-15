@@ -803,6 +803,41 @@ class ViewRegistryNodeTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 
+    def test_provider_check_reports_the_returned_auth_status(self):
+        results = self._run([], "const source = " + json.dumps(self.pjs) + ";\n" + """
+          const vm = require('node:vm');
+          const entry = "  window.WaskDash.registerView('providers',";
+          let response;
+          let refreshes = 0;
+          const window = { WaskDash: { writeFetch: async () => response, registerView() {} } };
+          vm.runInNewContext(source.replace(entry, '  window.test = { check, P };\\n' + entry), {
+            window, URLSearchParams, location: { search: '' }, document: { activeElement: null },
+            fetch: async () => {
+              refreshes++;
+              return { ok: true, status: 200, json: async () => ({ routes: [] }) };
+            },
+          });
+          const route = { id: 'claude.cli', label: 'Claude' };
+          const notes = {};
+          for (const state of ['unknown', 'logged_out', 'logged_in', 'expired']) {
+            response = { ok: true, status: 200, json: async () => ({ status: { state } }) };
+            await window.test.check(route);
+            notes[state] = window.test.P.notes[route.id];
+          }
+          response = { ok: false, status: 429, json: async () => ({}) };
+          await window.test.check(route);
+          notes.rateLimit = window.test.P.notes[route.id];
+          return { notes, refreshes };
+        """)
+        self.assertEqual(results["notes"], {
+            "unknown": {"text": "확인하지 못함", "kind": "idle"},
+            "logged_out": {"text": "로그아웃", "kind": "warn"},
+            "logged_in": {"text": "연결을 확인했습니다.", "kind": "ok"},
+            "expired": {"text": "만료됨 · 다시 로그인 필요", "kind": "err"},
+            "rateLimit": {"text": "확인은 10초에 한 번만 할 수 있습니다. 잠시 뒤 다시 누르세요.", "kind": "err"},
+        })
+        self.assertEqual(results["refreshes"], 5)
+
     def test_guard_decision(self):
         """첫 실행 가드: 준비 안 됨이면 모델 선택으로 보낸다. 모델 선택 보기·새 창·실패 응답·준비됨·같은 rev 의 `나중에` 는 보내지 않는다."""
         r = self._run(["guard"], """
