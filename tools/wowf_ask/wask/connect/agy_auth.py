@@ -48,6 +48,7 @@ from wask.connect.cli_locate import CliLocator, CliSpec, Located
 from wask.connect.errors import ConnectError
 from wask.connect.jobobj import CREATE_NO_WINDOW
 from wask.connect.status import RouteStatus
+from wask.host import host_for
 from wask.executors import agy_cli
 
 AGY = CliSpec("agy", ("agy",), (1, 0, 0), (1, 5, 26))
@@ -270,7 +271,7 @@ class AgyAuth(web_login.WebLoginAuth):
         run_dir = tempfile.mkdtemp(prefix="wask-agy-")
         try:
             cp = sp.run(agy_cli.check_argv(run_dir), cwd=run_dir, stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                        encoding="utf-8", errors="replace", timeout=CHECK_TIMEOUT_S, creationflags=CREATE_NO_WINDOW)
+                        encoding="utf-8", errors="replace", timeout=CHECK_TIMEOUT_S, **host_for().popen_kwargs(CREATE_NO_WINDOW))
         except subprocess.TimeoutExpired:
             return RouteStatus("unknown", ins.version, checked_at=now, env_keys=env_keys, notes=(*notes, NOTE_CHECK_TIMEOUT))
         except OSError:

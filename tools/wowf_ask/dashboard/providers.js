@@ -374,7 +374,16 @@
   async function check(r) {
     await act(r, 'check', async () => {
       const res = await jpost(`/api/providers/${encodeURIComponent(r.id)}/check`, {});
-      if (res.ok) { note(r.id, '연결을 확인했습니다.', 'ok'); P.last = `${r.label} 연결 확인`; } else note(r.id, res.status === 429 ? '확인은 10초에 한 번만 할 수 있습니다. 잠시 뒤 다시 누르세요.' : errLine(res), 'err');
+      const status = res.body?.status;
+      if (!res.ok) {
+        note(r.id, res.status === 429 ? '확인은 10초에 한 번만 할 수 있습니다. 잠시 뒤 다시 누르세요.' : errLine(res), 'err');
+      } else if (status?.state === 'logged_in') {
+        note(r.id, '연결을 확인했습니다.', 'ok');
+        P.last = `${r.label} 연결 확인`;
+      } else {
+        const [text, kind] = stateText({ id: r.id, status });
+        note(r.id, text, kind);
+      }
       await load(true);
     });
   }

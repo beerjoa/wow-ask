@@ -27,6 +27,7 @@ from wask.connect.errors import ConnectError
 from wask.connect.gate import GateResult
 from wask.connect.routes import Route
 from wask.connect.status import AuthContext, BaseAuth, RouteStatus, StatusCache
+from wask.host import host_for
 
 _UNSET = object()
 CLAUDE_CLI = "claude.cli"
@@ -317,7 +318,7 @@ class ConnectRuntime:
         from wask.connect import jobobj
         try:
             res = sp.run([*located.argv, *args], capture_output=True, timeout=model_directory.LIST_TIMEOUT_S, stdin=subprocess.DEVNULL,
-                         text=True, encoding="utf-8", errors="replace", creationflags=jobobj.CREATE_NO_WINDOW)
+                         text=True, encoding="utf-8", errors="replace", **host_for().popen_kwargs(jobobj.CREATE_NO_WINDOW))
         except Exception:        # 시간 초과·실행 거부·OS 오류: 목록을 받지 못했다
             return None
         out = getattr(res, "stdout", None)

@@ -35,6 +35,7 @@ from dataclasses import replace
 from wask.connect import auth_url, cli_locate, jobobj, spawn
 from wask.connect.errors import ConnectError
 from wask.connect.status import BaseAuth
+from wask.host import host_for
 
 LOGIN_TIMEOUT_S = 300.0        # 브라우저에서 끝내기를 기다리는 한도. 넘으면 자식 프로세스를 끝낸다
 URL_WAIT_S = 3.0               # 로그인 응답 전에 인증 주소가 출력되기를 기다리는 한도(없으면 url 은 null, 이후 login_state 에 실린다)
@@ -182,7 +183,7 @@ class WebLoginAuth(BaseAuth):
                 raise ConnectError(409, "login_in_progress")
             self._flow = flow
         try:
-            flow.proc = plain.popen([self.cli_name, *args], creationflags=WINDOWLESS, **popen_kw)
+            flow.proc = plain.popen([self.cli_name, *args], **host_for().popen_kwargs(WINDOWLESS), **popen_kw)
         except BaseException as e:
             self._release(flow)
             if isinstance(e, spawn.SpawnRefused):
