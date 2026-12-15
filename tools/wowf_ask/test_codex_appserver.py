@@ -16,6 +16,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -445,8 +446,18 @@ class IsolationTest(unittest.TestCase):
         self.check_violation("tool_outside", "item:tool_outside_allowlist")
 
     def test_command_approval_request_is_declined(self):
-        r = self.check_violation("approval_cmd", "item:commandExecution")
-        self.assertEqual(r.replies().get("item/commandExecution/requestApproval"), {"decision": "decline"})
+        sent = []
+        real = ap.AppServer.respond
+
+        def spy(self_, rid, result):
+            sent.append((rid, result))
+            return real(self_, rid, result)
+        with mock.patch.object(ap.AppServer, "respond", spy):
+            r = self.check_violation("approval_cmd", "item:commandExecution")
+        self.assertEqual([res for _, res in sent], [{"decision": "decline"}])           # 실행기가 보낸 응답은 거부 하나뿐이다
+        if sys.platform == "win32":
+            # 가짜가 받아 적은 응답. 위반이면 실행기가 곧바로 프로세스를 끝내므로 받기 전에 끝나면 적히지 않는다(맥 CI 에서 적히지 않았다. Windows 에서는 적힌다).
+            self.assertEqual(r.replies().get("item/commandExecution/requestApproval"), {"decision": "decline"})
 
     def test_dynamic_call_outside_allowlist(self):
         self.check_violation("dynamic_outside", "item:tool_outside_allowlist", dynamic=True)

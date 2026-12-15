@@ -59,6 +59,8 @@ class Home:
         for raw in FIXTURE.read_text(encoding="utf-8").splitlines():
             if raw.strip():
                 d = json.loads(raw.replace("<HOME>", esc))
+                if os.name != "nt":
+                    d = posix_paths(d, str(self.home))
                 d = edit(d) if edit else d
                 if d is not None:
                     out.append(d)
@@ -66,6 +68,18 @@ class Home:
 
     def read_path(self, sid=SPILL_SID, cid=CID) -> str:
         return str(Path(self.root, cid, ".system_generated", "steps", str(sid), "output.txt"))
+
+
+def posix_paths(node, home):
+    """정본은 Windows 에서 녹화해 경로 구분자가 `\\` 다. Windows 가 아닌 호스트에서는 임시 홈으로 시작하는 문자열의 `\\` 를 `/` 로 바꿔
+    그 호스트의 agy 가 내는 경로 모양으로 맞춘다(구분자 외에는 정본 그대로)."""
+    if isinstance(node, str):
+        return node.replace("\\", "/") if node.startswith(home) else node
+    if isinstance(node, list):
+        return [posix_paths(x, home) for x in node]
+    if isinstance(node, dict):
+        return {k: posix_paths(v, home) for k, v in node.items()}
+    return node
 
 
 def read_line(path, name="read_file", sid=READ_SID, state="ACTIVE", cid=CID):
@@ -258,7 +272,8 @@ class SpillReplayTest(unittest.TestCase):
         h = Home(self)
         h.spill()
         p = h.read_path()
-        spellings = [p.replace("\\", "/"), "file:///" + p.replace("\\", "/")]
+        fwd = p.replace("\\", "/")
+        spellings = [fwd, ("file:///" if os.name == "nt" else "file://") + fwd]       # 절대 경로가 이미 `/` 로 시작하는 호스트는 슬래시 셋(file:///var/…)
         if os.name == "nt":
             spellings.append(p.upper())
         for path in spellings:

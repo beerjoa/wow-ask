@@ -577,6 +577,12 @@ class ExecutorRunTest(unittest.TestCase):
         self.assertEqual(rig.rows(), [])
         self.assertEqual(ev, [])
 
+    def test_a_missing_executable_is_refused_without_a_process(self):
+        rig = Rig(self, custom=["D:/nonexistent-agy-dir/agy.exe"])
+        res, _ = rig.run()
+        self.assertEqual((res.error.kind, res.error.message), ("not_found", "cli_missing"))
+
+    @unittest.skipUnless(os.name == "nt", ".cmd 래퍼 거부와 CreateProcess 명령줄 상한은 Windows 규칙이다(다른 OS 의 질의 경로는 찾은 파일을 그대로 실행한다)")
     def test_spawn_refusals_are_classified_without_a_process(self):
         rig = Rig(self, custom=["D:/nonexistent-agy-dir/agy.exe"])
         res, _ = rig.run()
@@ -617,12 +623,18 @@ class ExecutorRunTest(unittest.TestCase):
             th.join(20)
             self.assertFalse(th.is_alive(), "취소했는데 실행기가 끝나지 않았다")
             self.assertEqual(box["res"].end, "cancelled")
-            self.assertTrue(wait_for(lambda: not jobobj.pid_alive(pids["grandchild"]), 10), "손자 프로세스가 남았다")
-            self.assertFalse(jobobj.pid_alive(pids["child"]))
+            self.assertTrue(wait_for(lambda: not jobobj.pid_running(pids["grandchild"]), 10), "손자 프로세스가 남았다")
+            self.assertFalse(jobobj.pid_running(pids["child"]))
         finally:
             for pid in pids.values():
-                if jobobj.pid_alive(pid):
-                    subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=jobobj.CREATE_NO_WINDOW)
+                if jobobj.pid_running(pid):
+                    if os.name == "nt":
+                        subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=jobobj.CREATE_NO_WINDOW)
+                    else:
+                        try:
+                            os.kill(pid, 9)
+                        except OSError:
+                            pass
 
     def tmp_file(self):
         d = Path(tempfile.mkdtemp(dir=TMP_ROOT))
@@ -872,7 +884,7 @@ class LocatorTest(unittest.TestCase):
         if sys.platform == "win32":
             self.assertEqual(os.path.normpath(loc.find().argv[0]), known)
         only_wrapper = AgyLocator(AGY, environ=env, which=which, is_file=lambda p: False)
-        self.assertEqual((only_wrapper.find().argv, only_wrapper.find().query_ok), (("C:/w/agy.CMD",), False))
+        self.assertEqual((only_wrapper.find().argv, only_wrapper.find().query_ok), (("C:/w/agy.CMD",), os.name != "nt"))     # 래퍼 질의 불가는 Windows 규칙
         custom = AgyLocator(AGY, environ=env, custom="C:/none/agy.exe", which=which, is_file=lambda p: False)
         self.assertIsNone(custom.find())
 
@@ -1015,6 +1027,7 @@ class ConnectionCheckTest(unittest.TestCase):
         st = rig.auth.status()
         self.assertEqual((st.state, st.notes), ("logged_in", ("version_above_tested",)))
 
+    @unittest.skipUnless(os.name == "nt", ".cmd 래퍼는 Windows 에서만 질의 불가 설치다(query_ok). 다른 OS 에는 cmd.exe 를 거치는 설치가 없다")
     def test_wrapper_install_is_not_checked(self):
         class Stub:
             """찾은 설치가 .cmd 래퍼인 경우: 질의 경로가 쓸 수 없으므로 모델 호출을 만들지 않는다."""
