@@ -184,7 +184,29 @@ class RegistrationTest(unittest.TestCase):
                 self.assertNotIn(bad, text, (rel, bad))
             self.assertIsNone(re.search(r"C:\\\\?Users\\\\?(?!SECRETNAME|x\b|someone\b)\w+", text), rel)
             for name in self.local_names():
-                self.assertNotIn(name.lower(), text.lower(), rel)
+                self.assertFalse(self.leaks(name, text), (rel, "계정 이름이 소스에 있다"))
+
+    # CI 러너 같은 범용 계정 이름은 일반 낱말(runner, user, root)이라 소스 어디에나 있다. 이런 이름은 계정 자리(사용자 폴더 경로, 이름@)에 쓰인 것만 센다.
+    # 그 밖의 이름(개인 계정)은 부분 문자열이 하나라도 있으면 유출이다(강도는 그대로).
+    GENERIC_ACCOUNTS = frozenset({"runner", "user", "root", "admin", "ubuntu"})
+
+    @classmethod
+    def leaks(cls, name: str, text: str) -> bool:
+        if name.lower() not in cls.GENERIC_ACCOUNTS:
+            return name.lower() in text.lower()
+        n = re.escape(name)
+        return re.search(rf"(?:users|home)[/\\]+{n}(?![A-Za-z0-9_])|(?<![A-Za-z0-9_.]){n}@", text, re.I) is not None
+
+    def test_account_name_check_keeps_its_strength(self):
+        fake = "zq" + "wvk"                                                              # 소스에 이 PC 의 계정 이름이 글자 그대로 들어가지 않게 이어 붙인다
+        self.assertTrue(self.leaks(fake, f"see xx {fake} yy"))                          # 개인 계정: 부분 문자열도 유출
+        self.assertTrue(self.leaks(fake, f"A{fake.upper()}B"))
+        r = "run" + "ner"                                                                # 범용 이름도 이어 붙여 소스에 글자 그대로 넣지 않는다(CI 러너 계정 시험)
+        self.assertTrue(self.leaks(r, "C:" + chr(92) + "Users" + chr(92) + r + chr(92) + "work"))      # 범용 이름도 계정 자리에서는 유출
+        self.assertTrue(self.leaks(r, f"/Users/{r}/work/x"))
+        self.assertTrue(self.leaks(r, f"/home/{r}/x"))
+        self.assertTrue(self.leaks(r, f"mail {r}@host"))
+        self.assertFalse(self.leaks(r, f'kw.setdefault("{r}", cr) claude_{r}.ask'))     # 일반 낱말은 유출이 아니다
 
 
 class RuntimeWiringTest(unittest.TestCase):
