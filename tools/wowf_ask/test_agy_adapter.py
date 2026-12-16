@@ -27,6 +27,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from test_support_login_processes import kill_owned, read_pids, wait_gone  # noqa: E402
 import wask.claude_runner as cr  # noqa: E402
 import wask.service as sv  # noqa: E402
 from wask.connect import acp_login, agy_auth, auth_url, cli_locate, errors, jobobj, model_directory, notices, routes, selection, spawn, web_login  # noqa: E402
@@ -1318,25 +1319,17 @@ class LoginTest(unittest.TestCase):
     def test_cancel_kills_the_grandchild(self):
         rig = self.rig("login_grandchild")
         out = rig.auth.login("code")
-        pidfile = Path(rig_pidfile(rig))
-        pids = None
-        end = time.time() + 15
-        while time.time() < end and pids is None:
-            try:
-                pids = json.loads(pidfile.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                time.sleep(0.05)
-        self.assertIsNotNone(pids, "가짜 agy 가 손자를 띄우지 않았다")
+        pids = read_pids(rig_pidfile(rig))
+        if pids is None:
+            self.fail("가짜 agy 가 손자를 띄우지 않았다")
+        owned = (pids["child"], pids["grandchild"])
         try:
-            rig.auth.login_cancel(out["login_id"])
-            end = time.time() + 10
-            while time.time() < end and jobobj.pid_alive(pids["grandchild"]):
-                time.sleep(0.1)
-            self.assertFalse(jobobj.pid_alive(pids["grandchild"]))
+            self.assertTrue(all(jobobj.pid_running(pid) for pid in owned), owned)
+            self.assertEqual(rig.auth.login_cancel(out["login_id"])["state"], "cancelled")
+            self.assertTrue(wait_gone(pids["child"]), "로그인 CLI 가 남았다")
+            self.assertTrue(wait_gone(pids["grandchild"]), "로그인 손자가 남았다")
         finally:
-            for pid in pids.values():
-                if jobobj.pid_alive(pid):
-                    subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=jobobj.CREATE_NO_WINDOW)
+            kill_owned(owned)
 
     def test_timeout_ends_a_silent_child(self):
         rig = self.rig("login_silent")
@@ -1738,22 +1731,17 @@ class AcpLoginTest(unittest.TestCase):
     def test_cancel_kills_the_grandchild(self):
         rig = self.rig("acp_grandchild")
         out = rig.auth.login()
-        pidfile = Path(rig_pidfile(rig))
-        pids = None
-        end = time.time() + 15
-        while time.time() < end and pids is None:
-            try:
-                pids = json.loads(pidfile.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                time.sleep(0.05)
-        self.assertIsNotNone(pids, "가짜 agy 가 손자를 띄우지 않았다")
+        pids = read_pids(rig_pidfile(rig))
+        if pids is None:
+            self.fail("가짜 agy 가 손자를 띄우지 않았다")
+        owned = (pids["child"], pids["grandchild"])
         try:
-            rig.auth.login_cancel(out["login_id"])
-            self.assertTrue(wait_for(lambda: not jobobj.pid_alive(pids["grandchild"]), 10))
+            self.assertTrue(all(jobobj.pid_running(pid) for pid in owned), owned)
+            self.assertEqual(rig.auth.login_cancel(out["login_id"])["state"], "cancelled")
+            self.assertTrue(wait_gone(pids["child"]), "로그인 CLI 가 남았다")
+            self.assertTrue(wait_gone(pids["grandchild"]), "로그인 손자가 남았다")
         finally:
-            for pid in pids.values():
-                if jobobj.pid_alive(pid):
-                    subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=jobobj.CREATE_NO_WINDOW)
+            kill_owned(owned)
 
     def test_timeout_ends_a_silent_child(self):
         rig = self.rig("acp_silent")

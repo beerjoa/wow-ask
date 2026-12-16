@@ -20,6 +20,7 @@
   "logged_in_stderr_warning": {"status_stderr": "warning: deprecated option in settings, see documentation"},
   "status_garbage_stderr_warning": {"status_raw": "not json", "status_stderr": "warning: deprecated option in settings"},
   "login_ok": {"login_url": "https://auth.example.invalid/oauth/authorize?client_id=x&state=abc123", "login_after": "wait_ok", "login_sleep": 0.5, "auth_method": "claude.ai"},
+  "login_grandchild_ok": {"login_url": "https://auth.example.invalid/oauth/authorize?client_id=x&state=abc123", "login_after": "grandchild_ok", "auth_method": "claude.ai"},
   "login_ok_status_out": {"login_url": "https://auth.example.invalid/oauth/authorize?client_id=x&state=abc123", "login_after": "wait_ok", "auth_method": "none", "expires_days": null, "login_sleep": 0.3},
   "login_fail": {"login_url": "https://auth.example.invalid/oauth/authorize?client_id=x&state=abc123", "login_after": "wait_fail", "auth_method": "none", "expires_days": null, "login_sleep": 0.3},
   "login_hang": {"login_url": "https://auth.example.invalid/oauth/authorize?client_id=x&state=abc123", "login_after": "hang", "auth_method": "none", "expires_days": null},

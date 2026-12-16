@@ -68,15 +68,16 @@ def login_flow(spec, record, pidfile, argv):
     if spec.get("login_flood"):
         sys.stdout.write("y" * int(spec["login_flood"]) + chr(10))
         sys.stdout.flush()
-    if spec.get("login_after") == "grandchild":
-        gc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"])
+    after = spec.get("login_after", "wait_ok")
+    if after in ("grandchild", "grandchild_ok"):
+        std = subprocess.DEVNULL if after == "grandchild_ok" else None
+        gc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(600)"], stdin=std, stdout=std, stderr=std)
         if pidfile:
             Path(pidfile).write_text(json.dumps({"child": os.getpid(), "grandchild": gc.pid}), encoding="utf-8")
-    after = spec.get("login_after", "wait_ok")
     if after in ("hang", "grandchild"):
         time.sleep(600)
     time.sleep(float(spec.get("login_sleep", 0.3)))
-    return 0 if after == "wait_ok" else 1
+    return 0 if after in ("wait_ok", "grandchild_ok") else 1
 
 
 def main(argv):
