@@ -25,7 +25,9 @@
 """
 from __future__ import annotations
 
+import os
 import secrets
+import signal
 import subprocess
 import unicodedata
 import threading
@@ -63,7 +65,14 @@ def unsupported_install_message(cli_name: str) -> str:
 def end(proc) -> None:
     """자식 트리를 끝낸다(취소·시간 초과·예외 때만 부른다. 정상 종료한 자식 뒤에는 부르지 않는다: 브라우저가 CLI 의 자손이어도 닫지 않는다)."""
     if proc.poll() is None:
-        jobobj.taskkill_tree(getattr(proc, "pid", None))
+        if os.name == "posix":
+            try:
+                if os.getpgid(proc.pid) == proc.pid:
+                    os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                pass
+        else:
+            jobobj.taskkill_tree(getattr(proc, "pid", None))
     try:
         proc.kill()
     except Exception:
@@ -183,6 +192,8 @@ class WebLoginAuth(BaseAuth):
                 raise ConnectError(409, "login_in_progress")
             self._flow = flow
         try:
+            if os.name == "posix":
+                popen_kw["start_new_session"] = True
             flow.proc = plain.popen([self.cli_name, *args], **host_for().popen_kwargs(WINDOWLESS), **popen_kw)
         except BaseException as e:
             self._release(flow)

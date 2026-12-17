@@ -21,6 +21,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from test_support_login_processes import kill_owned, read_pids, wait_gone  # noqa: E402
 import wask.service as sv  # noqa: E402
 from wask.connect import claude_cli_auth, cli_locate, jobobj, routes, spawn, web_login  # noqa: E402
 from wask.connect.errors import ConnectError  # noqa: E402
@@ -218,31 +219,46 @@ class WebLoginTest(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         self.assertTrue(a.in_progress())
 
-    def test_cancel_kills_the_grandchild_and_a_normal_exit_does_not_kill_anything(self):
-        a = self.login_auth("login_grandchild")
-        out = a.login()
-        pids, end = None, time.time() + 15
-        while time.time() < end and pids is None:
-            try:
-                pids = json.loads((Path(self.tmp) / "pids.json").read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                time.sleep(0.05)
-        self.assertIsNotNone(pids, "가짜 claude 가 손자를 띄우지 않았다")
+    def test_cancel_and_timeout_kill_the_login_tree(self):
+        pidfile = Path(self.tmp) / "pids.json"
+        for state in ("cancelled", "timeout"):
+            with self.subTest(state=state):
+                pidfile.unlink(missing_ok=True)
+                a = self.login_auth("login_grandchild")
+                lid = a.login()["login_id"]
+                pids = read_pids(pidfile)
+                if pids is None:
+                    self.fail("가짜 claude 가 손자를 띄우지 않았다")
+                owned = (pids["child"], pids["grandchild"])
+                try:
+                    self.assertTrue(all(jobobj.pid_running(pid) for pid in owned), owned)
+                    if state == "cancelled":
+                        a.login_cancel(lid)
+                    else:
+                        flow = a._flow
+                        assert flow is not None
+                        flow.deadline = time.monotonic()
+                    self.wait_state(a, lid, (state,), timeout=10)
+                    self.assertTrue(wait_gone(pids["child"]), "로그인 CLI 가 남았다")
+                    self.assertTrue(wait_gone(pids["grandchild"]), "로그인 손자가 남았다")
+                finally:
+                    kill_owned(owned)
+
+    def test_normal_exit_keeps_the_browser_descendant_alive(self):
+        pidfile = Path(self.tmp) / "pids.json"
+        a = self.login_auth("login_grandchild_ok")
+        lid = a.login()["login_id"]
+        pids = read_pids(pidfile)
+        if pids is None:
+            self.fail("가짜 claude 가 손자를 띄우지 않았다")
+        owned = (pids["child"], pids["grandchild"])
         try:
-            a.login_cancel(out["login_id"])
-            end = time.time() + 10
-            while time.time() < end and jobobj.pid_alive(pids["grandchild"]):
-                time.sleep(0.1)
-            self.assertFalse(jobobj.pid_alive(pids["grandchild"]))
+            self.assertTrue(jobobj.pid_running(pids["grandchild"]))
+            self.assertEqual(self.wait_state(a, lid, ("succeeded", "failed"))["state"], "succeeded")
+            self.assertTrue(wait_gone(pids["child"]), "로그인 CLI 가 끝나지 않았다")
+            self.assertTrue(jobobj.pid_running(pids["grandchild"]), "정상 종료 뒤 브라우저 대역이 죽었다")
         finally:
-            for pid in pids.values():
-                if jobobj.pid_alive(pid):
-                    subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=jobobj.CREATE_NO_WINDOW)
-        killed = []
-        with mock.patch.object(web_login, "end", lambda proc: killed.append(proc.pid)):
-            b = self.login_auth("login_ok")
-            self.wait_state(b, b.login()["login_id"], ("succeeded", "failed"))
-        self.assertEqual(killed, [])                                              # 정상 종료 뒤에는 정리하지 않는다(브라우저를 닫지 않는다)
+            kill_owned(owned)
 
     # ---- 인증 주소
     def test_url_selection_and_validation(self):

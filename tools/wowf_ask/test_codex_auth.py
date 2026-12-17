@@ -20,6 +20,7 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from test_support_login_processes import kill_owned, read_pids, wait_gone  # noqa: E402
 from wask.connect import auth_url, child_env, cli_locate, codex_auth, errors, jobobj, spawn, web_login  # noqa: E402
 from wask.connect.errors import ConnectError  # noqa: E402
 from wask.connect.status import AuthContext, RouteStatus, StatusCache  # noqa: E402
@@ -506,24 +507,17 @@ class WebLoginTest(unittest.TestCase):
     def test_cancel_kills_the_grandchild(self):
         a = self.login_auth("login_grandchild")
         out = a.login()
-        pids = None
-        end = time.time() + 15
-        while time.time() < end and pids is None:
-            try:
-                pids = json.loads((Path(self.tmp) / "pids.json").read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                time.sleep(0.05)
-        self.assertIsNotNone(pids, "가짜 codex 가 손자를 띄우지 않았다")
+        pids = read_pids(Path(self.tmp) / "pids.json")
+        if pids is None:
+            self.fail("가짜 codex 가 손자를 띄우지 않았다")
+        owned = (pids["child"], pids["grandchild"])
         try:
-            a.login_cancel(out["login_id"])
-            end = time.time() + 10
-            while time.time() < end and jobobj.pid_alive(pids["grandchild"]):
-                time.sleep(0.1)
-            self.assertFalse(jobobj.pid_alive(pids["grandchild"]))
+            self.assertTrue(all(jobobj.pid_running(pid) for pid in owned), owned)
+            self.assertEqual(a.login_cancel(out["login_id"])["state"], "cancelled")
+            self.assertTrue(wait_gone(pids["child"]), "로그인 CLI 가 남았다")
+            self.assertTrue(wait_gone(pids["grandchild"]), "로그인 손자가 남았다")
         finally:
-            for pid in pids.values():
-                if jobobj.pid_alive(pid):
-                    subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, creationflags=jobobj.CREATE_NO_WINDOW)
+            kill_owned(owned)
 
     def test_normal_exit_does_not_kill_descendants(self):
         # 정상 종료한 CLI 뒤에는 정리하지 않는다(CLI 가 연 브라우저를 닫지 않는다)
