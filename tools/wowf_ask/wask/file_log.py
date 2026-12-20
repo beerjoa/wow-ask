@@ -388,12 +388,13 @@ def tee_stdio(log_path: Path, title: str, *, when=None):
                 state["dead"] = True
                 state["pending"].clear()
                 return
+        pending, state["pending"] = state["pending"], []
         try:
-            for ln in state["pending"]:
+            for ln in pending:
                 state["sink"].write(ln)
         except (OSError, ValueError):
             state["dead"] = True
-        state["pending"].clear()
+        pending.clear()
 
     def emit(text: str) -> None:
         line = _CTRL_RE.sub(" ", _ANSI_RE.sub("", text)).strip()
