@@ -371,7 +371,7 @@ def tee_stdio(log_path: Path, title: str, *, when=None):
     `when` 이 있으면(인자 없는 함수) 그것이 참이 될 때까지 줄을 메모리에 모아 두었다가 참이 되는 순간 파일을 열어 한꺼번에 쓰고 이어서 쓴다. 끝까지 참이 되지 않으면
     파일을 만들지 않는다(아무것도 쓰지 않고 멈추는 설치가 로그 폴더를 만들지 않게 한다).
     `yield` 하는 `note(문장)` 으로 표지 줄을 더 남긴다. 파일을 열 수 없으면(또는 쓰다 실패하면) 기록 없이 블록만 실행한다. 블록이 예외로 끝나면 그 종류만 적고 예외는 그대로 올린다."""
-    lock = threading.Lock()
+    lock = threading.RLock()
     state = {"sink": None, "dead": False, "pending": []}
 
     def drain() -> None:
